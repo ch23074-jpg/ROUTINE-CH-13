@@ -4,7 +4,7 @@ const make=(tag,attrs,parent,text)=>{const e=document.createElement(tag);Object.
 const download=(blob,name)=>{const u=URL.createObjectURL(blob),a=make('a',{href:u,download:name});a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000)};
 const safeName='aluminium13-backup-'+new Date().toISOString().slice(0,10)+'.json';
 async function boot(){
-const main=$('main');if(!main)return;let nav=$('nav');for(let i=0;!nav&&i<120;i++){await new Promise(r=>setTimeout(r,150));nav=$('nav');}if(!nav)return;
+const main=$('main'),nav=$('nav');if(!main||!nav)return;
 const first=main.querySelector('h2')||main.firstElementChild;
 const tools=make('div',{id:'al13-tools','aria-label':'App tools'},main);
 const dashboard=make('section',{id:'al13-dashboard','aria-label':'Routine overview'},main);
@@ -45,5 +45,5 @@ const observe=new MutationObserver(filter);['#ct','#as'].forEach(sel=>{const e=$
 main.insertBefore(tools,nav.nextSibling);main.insertBefore(dashboard,tools.nextSibling);main.insertBefore(searchWrap,dashboard.nextSibling);main.insertBefore(message,searchWrap.nextSibling);
 message.textContent='Search routines · Switch theme · Backup or restore your data · Install this app.';
 }
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
+let started=false;const start=()=>{if(started||!$('nav'))return;started=true;boot()};const observer=new MutationObserver(start);observer.observe(document.documentElement,{childList:true,subtree:true});start();
 })();
