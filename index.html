@@ -50,6 +50,7 @@ th{background:#1f3864;color:#fff}th,td{text-align:center}
 .pdf{display:block;text-align:center;background:#1f3864;color:#fff;border-radius:10px;padding:10px;text-decoration:none}
 #edit{margin-top:14px;padding:12px}
 #share{margin-top:14px;padding:12px;background:#1f3864;color:#fff;border:0}
+.sem{display:flex;gap:8px;margin-top:10px}.sem a{flex:1;text-align:center;padding:12px 6px;border:2px solid #2563eb;border-radius:12px;color:inherit;text-decoration:none;font-weight:700}.sem .on{background:#2563eb;color:#fff}
 </style>
 <main>
 <header><img src="icon-192.png" alt="Aluminium 13 logo"><div><b>Aluminium 13</b><span>Chemistry Department</span></div></header>
@@ -74,6 +75,8 @@ as:[R('2027-01-04','Hazrat Ali Sir','The questions given in writing (about 27 qu
 n1:'If anyone has a problem with any of these dates, please contact the CR personally. After that, the schedule will be fixed and no time changes will be allowed.',
 n2:'If you have any questions about the assignments, need any clarification, or notice any incorrect information, you are requested to discuss it in the discussion group.'};
 let EDIT=new URLSearchParams(location.search).has('edit');
+const SEM=new URLSearchParams(location.search).get('sem')==='2'?2:1,FILE=SEM==2?'data2.json':'data.json';
+if(SEM==2)S={ct:[],as:[],n1:'',n2:'',cls:Array.from({length:5},()=>Array(6).fill('')),notices:[],fee:[],soc:[],lib:[]};
 const M=['4103 PDMAR','4104 DRIR','4106 SH','4102 MDH','',''];
 const X={cls:[M,['4103 PDMAR','4101 MAKL','4104 DRIR','4109 DHA(Stat)','',''],['','','','','4104 DRIR','4107 DPKR'],['4102 MDH','4101 MAKL','4106 SH','4105 DRIR','',''],['4101 MAKL','4105 DRIR','4106 SH','4109 DHA(Stat)','','']],notices:[],fee:[],soc:[],lib:[]};
 const DAYS=['Saturday','Sunday','Monday','Tuesday','Wednesday'],TIMES=['9:00-9:50','10:00-10:50','11:00-11:50','12:00-12:50','1:45-2:25','2:30-3:55'];
@@ -90,7 +93,7 @@ S[k].forEach((r,n)=>{const c=el('div',null,P);c.className='r';L[k].forEach(([f,l
 if(EDIT){const x=el('button','✕ Delete',c);x.onclick=()=>{S[k].splice(n,1);list(k,i);draw()}}});
 if(EDIT){if(k=='lib'){const l=el('label','Upload a PDF: ',P),f=el('input',null,l);f.type='file';f.accept='application/pdf';f.onchange=()=>upload(f.files[0],u=>{S.lib.push({c:'',t:f.files[0].name.replace(/\.pdf$/i,''),u});list(k,i);draw()})}
 const x=el('button','+ Add new',P);x.onclick=()=>{S[k].push({d:'',t:'',a:'',b:''});list(k,i);draw()}}}
-function extra(){const main=document.querySelector('main'),nav=el('nav');main.querySelector('header').after(nav);
+function extra(){const main=document.querySelector('main'),nav=el('nav');const bar=el('div');bar.className='sem';[1,2].forEach(n=>{const a=el('a',`4th Year · ${n==1?'1st':'2nd'} Semester`,bar);a.href='?sem='+n+(EDIT?'&edit':'');if(n==SEM)a.className='on'});main.querySelector('header').after(bar,nav);
 panels=['Routine','Class','Notice','Collection','Chemistry Society','Notes & Books'].map((name,i)=>{const b=el('button',name,nav),p=el('section');$('msg').before(p);p.hidden=i>0;if(!i)b.className='on';b.onclick=()=>{panels.forEach((q,j)=>{q.hidden=j!=i;nav.children[j].className=j==i?'on':''})};return p});
 panels[0].append(document.querySelector('div.e'),$('c'),$('save').parentNode);cls();list('notices',2);list('fee',3);list('soc',4);list('lib',5)}
 function form(){for(const k in F){$(k).textContent='';S[k].forEach((r,i)=>{const box=document.createElement('div');box.className='r';
@@ -113,19 +116,19 @@ g.fillStyle=i?'#111':'#fff';font(23,!i||j==r.b);a.forEach((l,n)=>g.fillText(l,x+
 const note=(head,t)=>{if(!t.trim())return;font(23);const a=wrap(t,W-110),h=a.length*30+58;y+=20;g.fillStyle='#f2f2f2';g.fillRect(30,y,W-60,h);g.fillStyle='#b02418';g.fillRect(30,y,6,h);g.textAlign='left';font(25,1);g.fillText(head,54,y+34);g.fillStyle='#111';font(23);a.forEach((l,n)=>g.fillText(l,54,y+68+n*30));g.textAlign='center';y+=h};
 const color=t=>{const k=t.split('(')[0].trim();if(!(k in col))col[k]=PAL[Object.keys(col).length%PAL.length];return col[k]};
 const by=a=>[...a].sort((p,q)=>(p.d||'9').localeCompare(q.d||'9'));
-title('Chemistry Department – Aluminium 13');title('Upcoming CT Routine');
+title('Chemistry Department – Aluminium 13');title(`4th Year ${SEM==2?'Second':'First'} Semester`);title('Upcoming CT Routine');
 table([60,240,150,190,390,150],[{v:['No.','Date','Day','Teacher','Chapter Name','Status']},...by(S.ct).map((r,i)=>({v:[i+1,date(r.d),day(r.d),r.t,r.c,r.s||'Upcoming'],b:3,f:color(r.t)}))]);
 note('Important Notice',S.n1);y+=30;
 title('Assignment Routine');
 table([80,300,560,240],[{v:['No.','Teacher Name','Assignment Topic','Submission Date']},...by(S.as).map((r,i)=>({v:[i+1,r.t,r.c||'Pending',date(r.d)],b:1,f:color(r.t)}))]);
 note('Assignment Notice',S.n2);return y+30}
 function draw(){c.width=W;c.height=4000;const h=paint();c.height=h;g.fillStyle='#fff';g.fillRect(0,0,W,h);paint();
-try{if(EDIT)localStorage.setItem('draft',JSON.stringify({sha:SHA,S}))}catch(e){}}
+try{if(EDIT)localStorage.setItem('draft'+SEM,JSON.stringify({sha:SHA,S}))}catch(e){}}
 const addBtns=()=>document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{S[b.dataset.add].push(R('','','','Upcoming'));form();draw()});
-(async()=>{try{S=await(await fetch('data.json',{cache:'no-store'})).json()}catch(e){}
+(async()=>{try{S=await(await fetch(FILE,{cache:'no-store'})).json()}catch(e){}
 if(EDIT&&!tok())EDIT=await login();
-if(EDIT){try{const r=await gh('/contents/data.json');if(!r.ok)throw r.status;const j=await r.json();SHA=j.sha;S=JSON.parse(new TextDecoder().decode(un64(j.content)));
-const v=JSON.parse(localStorage.getItem('draft'));if(v&&v.sha===SHA)S=v.S}catch(e){if(!SHA){localStorage.removeItem('ghkey');sessionStorage.removeItem('ghkey');EDIT=false;alert('Could not open editing. Check the code or connection.')}}}
+if(EDIT){try{const r=await gh('/contents/'+FILE);if(!(SEM==2&&r.status==404)){if(!r.ok)throw r.status;const j=await r.json();SHA=j.sha;S=JSON.parse(new TextDecoder().decode(un64(j.content)))}
+const v=JSON.parse(localStorage.getItem('draft'+SEM));if(v&&v.sha===SHA)S=v.S}catch(e){if(!SHA){localStorage.removeItem('ghkey');sessionStorage.removeItem('ghkey');EDIT=false;alert('Could not open editing. Check the code or connection.')}}}
 if(EDIT){for(const k of ['n1','n2']){$(k).value=S[k];$(k).oninput=()=>{S[k]=$(k).value;draw()}}addBtns();form();
 const p=document.createElement('button');p.textContent='Publish for everyone';p.onclick=publish;$('msg').before(p);if(localStorage.getItem('ghkey')){const q=document.createElement('button');q.textContent='🔑 Set edit code';q.onclick=setCode;$('msg').before(q)}}
 else document.querySelector('div.e').hidden=true;
@@ -149,7 +152,7 @@ const data=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await 
 const o=await gh('/contents/key.json');await put('key.json',btoa(JSON.stringify({salt:b64(salt),iv:b64(iv),data:b64(data)})),o.ok?(await o.json()).sha:undefined);
 alert('Edit code saved. It works in a few minutes.')}catch(e){alert('Not saved (error '+e+')')}}
 async function publish(){$('msg').textContent='Publishing…';
-try{const r=await put('data.json',b64(new TextEncoder().encode(JSON.stringify(S))),SHA);SHA=r.content.sha;$('msg').textContent='Published. Everyone will see it in a few minutes.'}
+try{const r=await put(FILE,b64(new TextEncoder().encode(JSON.stringify(S))),SHA||undefined);SHA=r.content.sha;$('msg').textContent='Published. Everyone will see it in a few minutes.'}
 catch(e){$('msg').textContent=e===409?'Someone else published first. Reopen the app, then make your change again.':'Not published (error '+e+')'}}
 async function upload(f,done){if(!f)return;if(f.type!='application/pdf'||f.size>20e6)return alert('Choose a PDF under 20 MB.');
 $('msg').textContent='Uploading PDF…';const path='files/'+Date.now()+'.pdf';
@@ -161,7 +164,7 @@ $('save').onclick=()=>c.toBlob(b=>down(b,'routine.png'));
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 </script>
 <script>
-document.getElementById('edit').onclick=()=>location.href='?edit';
+document.getElementById('edit').onclick=()=>location.href='?edit&sem='+(new URLSearchParams(location.search).get('sem')||1);
 document.getElementById('share').onclick=async()=>{const url='https://ch23074-jpg.github.io/ROUTINE-CH-13/',b=document.getElementById('share');
 try{if(navigator.share)await navigator.share({title:'Aluminium 13',text:'Chemistry Department – Aluminium 13 app',url});
 else{await navigator.clipboard.writeText(url);b.textContent='Link copied ✓'}}catch(e){if(e.name!=='AbortError')b.textContent=url}};
