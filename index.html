@@ -33,6 +33,15 @@ main section>button,#save,#bell{background:var(--brand);color:#fff;border:0;bord
 canvas{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:14px;background:#fff;box-shadow:0 6px 20px rgba(29,55,91,.06)}
 .sc{overflow-x:auto}table{border-collapse:collapse;width:100%;background:#fff}th,td{border:1px solid var(--line);padding:8px;min-width:76px}th{background:#244a83;color:white}td input{width:96px}
 .note-card{border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0;background:#fbfcff}.note-card h3{margin:0 0 8px;color:var(--brand)}.note-card p{white-space:pre-wrap;margin:0 0 12px}.note-card button{width:auto;min-width:125px;background:var(--soft);color:var(--brand);border-color:#d7e3f4}
+.library-tools{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.library-tools input,.library-tools select{flex:1;min-width:130px}
+.library-item{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:13px;margin:9px 0;background:#fff}
+.library-item .meta{flex:1;min-width:0}.library-item .meta strong{display:block;overflow-wrap:anywhere}.library-item small{color:var(--muted)}
+.library-item button{width:auto;padding:8px 11px;background:var(--soft);color:var(--brand)}
+.reader{position:fixed;inset:0;z-index:50;background:#f4f7fc;display:flex;flex-direction:column;padding:10px}
+.reader header{display:flex;align-items:center;gap:10px;padding:6px}.reader header strong{flex:1;overflow-wrap:anywhere}.reader header button{width:auto}
+.reader iframe,.reader img,.reader pre{flex:1;min-height:0;width:100%;border:1px solid var(--line);border-radius:12px;background:#fff;object-fit:contain}
+.reader pre{overflow:auto;padding:16px;white-space:pre-wrap}
+.library-empty{padding:20px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:13px}
 #msg{color:var(--muted);font-size:.88rem}
 @media(max-width:560px){main{padding:10px}section{padding:12px;border-radius:15px}.r{gap:7px;padding:9px}nav{margin:0 -10px 12px;padding:9px 10px}nav button{padding:8px 12px;font-size:.82rem}}
 @media print{nav,.e,section>button,#bell{display:none!important}main{padding:0;max-width:none}canvas{border:0;box-shadow:none}}
@@ -87,8 +96,60 @@ const b=el('button','↗ Share note',card);b.type='button';b.onclick=()=>shareTe
 });
 }
 function extra(){const main=document.querySelector('main'),nav=el('nav');main.prepend(nav);
-panels=['Routine','Class','Notice','Collection','Chemistry Society','Notes'].map((name,i)=>{const b=el('button',name,nav),p=el('section');$('msg').before(p);p.hidden=i>0;if(!i)b.className='on';b.onclick=()=>{panels.forEach((q,j)=>{q.hidden=j!=i;nav.children[j].className=j==i?'on':''})};return p});
-panels[0].append(document.querySelector('div.e'),$('c'),$('save').parentNode);cls();list('notices',2);list('fee',3);list('soc',4);notePanel()}
+panels=['Routine','Class','Notice','Collection','Chemistry Society','Notes','Note Library'].map((name,i)=>{const b=el('button',name,nav),p=el('section');$('msg').before(p);p.hidden=i>0;if(!i)b.className='on';b.onclick=()=>{panels.forEach((q,j)=>{q.hidden=j!=i;nav.children[j].className=j==i?'on':''})};return p});
+panels[0].append(document.querySelector('div.e'),$('c'),$('save').parentNode);cls();list('notices',2);list('fee',3);list('soc',4);notePanel();libraryPanel()}
+
+const DB_NAME='al13-note-library',DB_STORE='documents';
+function openNoteDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,1);req.onupgradeneeded=()=>req.result.createObjectStore(DB_STORE,{keyPath:'id',autoIncrement:true});req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
+async function noteDB(action,value){const db=await openNoteDB();return new Promise((resolve,reject)=>{const tx=db.transaction(DB_STORE,action==='get'?'readonly':'readwrite'),store=tx.objectStore(DB_STORE);let req;if(action==='add')req=store.add(value);else if(action==='delete')req=store.delete(value);else req=store.getAll();req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);tx.oncomplete=()=>db.close();tx.onerror=()=>reject(tx.error)})}
+function libraryPanel(){
+ const P=panels[6];P.textContent='';
+ el('h3','Digital Note Library',P);
+ const intro=el('p','Hand Note-এর ছবি, Book PDF এবং স্যারদের Lecture Note এখানে যোগ করে পড়তে পারবে।',P);intro.style.color='var(--muted)';
+ const tools=el('div',null,P);tools.className='library-tools';
+ const category=el('select',null,tools);category.setAttribute('aria-label','Note category');
+ [['hand','Hand Note'],['book','Book PDF'],['lecture','Lecture Note'],['other','Other']].forEach(([v,t])=>category.add(new Option(t,v)));
+ const picker=el('input',null,tools);picker.type='file';picker.multiple=true;picker.accept='.pdf,.png,.jpg,.jpeg,.webp,.txt,.doc,.docx,application/pdf,image/*,text/plain,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document';picker.setAttribute('aria-label','Import notes');
+ const hint=el('small','PDF, ছবি ও text file পড়া যাবে। Word file সংরক্ষণ/ডাউনলোড করা যাবে।',P);hint.style.color='var(--muted)';
+ const search=el('input',null,P);search.placeholder='নোটের নাম খুঁজুন…';search.setAttribute('aria-label','Search notes');
+ const listBox=el('div',null,P);
+ const refresh=async()=>{
+  listBox.textContent='';
+  try{
+   const items=await noteDB('get');
+   const q=search.value.trim().toLowerCase();
+   const shown=items.filter(x=>(x.name+' '+x.category).toLowerCase().includes(q)).sort((a,b)=>b.added-a.added);
+   if(!shown.length){const empty=el('div',items.length?'কোনো নোট মেলেনি।':'এখনো কোনো নোট যোগ করা হয়নি।',listBox);empty.className='library-empty';return}
+   shown.forEach(item=>{
+    const card=el('div',null,listBox);card.className='library-item';
+    const meta=el('div',null,card);meta.className='meta';el('strong',item.name,meta);
+    const label={hand:'Hand Note',book:'Book PDF',lecture:'Lecture Note',other:'Other'}[item.category]||'Other';
+    el('small',label+' · '+new Date(item.added).toLocaleDateString('en-GB')+' · '+Math.max(1,Math.round(item.file.size/1024))+' KB',meta);
+    const open=el('button','পড়ুন',card);open.onclick=()=>openLibraryFile(item);
+    const del=el('button','মুছুন',card);del.onclick=async()=>{if(confirm('এই নোটটি মুছে ফেলবে?')){await noteDB('delete',item.id);refresh()}};
+   });
+  }catch(err){el('p','এই ব্রাউজারে নোট সংরক্ষণ চালু করা যায়নি।',listBox)}
+ };
+ picker.onchange=async()=>{
+  const files=[...picker.files];if(!files.length)return;
+  for(const file of files){try{await noteDB('add',{name:file.name,category:category.value,file,added:Date.now()})}catch(err){alert('ফাইলটি সংরক্ষণ করা যায়নি: '+file.name)}}
+  picker.value='';refresh();
+ };
+ search.oninput=refresh;
+ refresh();
+}
+function openLibraryFile(item){
+ const reader=el('div');reader.className='reader';reader.setAttribute('role','dialog');
+ const header=el('header',null,reader);el('strong',item.name,header);
+ const close=el('button','বন্ধ করুন',header);close.onclick=()=>{URL.revokeObjectURL(url);reader.remove()};
+ const url=URL.createObjectURL(item.file),type=item.file.type||'';
+ if(type==='application/pdf'||item.name.toLowerCase().endsWith('.pdf')){const frame=el('iframe',null,reader);frame.src=url;frame.title=item.name}
+ else if(type.startsWith('image/')){const img=el('img',null,reader);img.src=url;img.alt=item.name}
+ else if(type.startsWith('text/')||item.name.toLowerCase().endsWith('.txt')){const pre=el('pre',null,reader);item.file.text().then(t=>pre.textContent=t)}
+ else {const msg=el('p','এই ফাইলের preview এখানে পাওয়া যাচ্ছে না। নিচের বাটনে ফাইলটি খুলে পড়তে পারবে।',reader);const a=el('a','ফাইল খুলুন / ডাউনলোড করুন',reader);a.href=url;a.download=item.name;a.target='_blank'}
+ document.body.append(reader);
+}
+
 function form(){for(const k in F){$(k).textContent='';S[k].forEach((r,i)=>{const box=document.createElement('div');box.className='r';
 for(const [p,type] of F[k]){const e=document.createElement(type=='status'?'select':'input');
 if(type=='status')['Upcoming','Done'].forEach(o=>e.add(new Option(o)));else{e.type=type=='date'?'date':'text';if(type!='date')e.placeholder=type}
