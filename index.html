@@ -47,6 +47,7 @@ section>p:first-child:not(:empty){background:var(--card);border-radius:14px;padd
 .sc{background:var(--card);border-radius:14px;box-shadow:0 3px 12px rgba(0,0,0,.08)}
 th{background:#1f3864;color:#fff}th,td{text-align:center}
 @media print{header,nav{display:none}}
+.pdf{display:block;text-align:center;background:#1f3864;color:#fff;border-radius:10px;padding:10px;text-decoration:none}
 </style>
 <main>
 <header><img src="icon-192.png" alt="Aluminium 13 logo"><div><b>Aluminium 13</b><span>Chemistry Department</span></div></header>
@@ -70,23 +71,23 @@ n1:'If anyone has a problem with any of these dates, please contact the CR perso
 n2:'If you have any questions about the assignments, need any clarification, or notice any incorrect information, you are requested to discuss it in the discussion group.'};
 const EDIT=new URLSearchParams(location.search).has('edit');
 const M=['4103 PDMAR','4104 DRIR','4106 SH','4102 MDH','',''];
-const X={cls:[M,['4103 PDMAR','4101 MAKL','4104 DRIR','4109 DHA(Stat)','',''],['','','','','4104 DRIR','4107 DPKR'],['4102 MDH','4101 MAKL','4106 SH','4105 DRIR','',''],['4101 MAKL','4105 DRIR','4106 SH','4109 DHA(Stat)','','']],notices:[],fee:[],soc:[]};
+const X={cls:[M,['4103 PDMAR','4101 MAKL','4104 DRIR','4109 DHA(Stat)','',''],['','','','','4104 DRIR','4107 DPKR'],['4102 MDH','4101 MAKL','4106 SH','4105 DRIR','',''],['4101 MAKL','4105 DRIR','4106 SH','4109 DHA(Stat)','','']],notices:[],fee:[],soc:[],lib:[]};
 const DAYS=['Saturday','Sunday','Monday','Tuesday','Wednesday'],TIMES=['9:00-9:50','10:00-10:50','11:00-11:50','12:00-12:50','1:45-2:25','2:30-3:55'];
 const CC={4101:'#d8c4e8',4102:'#d0e2b8',4103:'#c2d8ee',4104:'#fcd9c4',4105:'#fce6a2',4106:'#f3cde0',4107:'#c9ece6',4109:'#dde1e8'};
-const L={notices:[['d','Date','date'],['t','Notice']],fee:[['d','Date','date'],['t','Purpose / Roll'],['a','Paid (৳)','number'],['b','Due (৳)','number']],soc:[['d','Date','date'],['t','Details'],['a','Income (৳)','number'],['b','Expense (৳)','number']]};
+const L={lib:[['c','Course / Subject'],['t','Note or book title'],['u','PDF link (Google Drive)','url']],notices:[['d','Date','date'],['t','Notice']],fee:[['d','Date','date'],['t','Purpose / Roll'],['a','Paid (৳)','number'],['b','Due (৳)','number']],soc:[['d','Date','date'],['t','Details'],['a','Income (৳)','number'],['b','Expense (৳)','number']]};
 const el=(n,t,p)=>{const e=document.createElement(n);if(t!=null)e.textContent=t;if(p)p.append(e);return e};
 let panels;
 function cls(){const P=panels[1];P.textContent='';el('h3','Class Routine — Room CHEM401',P);const w=el('div',null,P);w.className='sc';const t=el('table',null,w),h=el('tr',null,t);['Day',...TIMES].forEach(x=>el('th',x,h));
 S.cls.forEach((row,i)=>{const r=el('tr',null,t);el('th',DAYS[i],r);row.forEach((v,j)=>{const d=el('td',null,r),paint=x=>{d.style.background=CC[x.slice(0,4)]||'';d.style.color=CC[x.slice(0,4)]?'#111':''};paint(v);
 if(EDIT){const n=el('input',null,d);n.value=v;n.oninput=()=>{row[j]=n.value;paint(n.value);draw()}}else d.textContent=v})})}
-function list(k,i){const P=panels[i];P.textContent='';const sum=el('p',null,P),total=()=>{if(k=='notices')return;const a=S[k].reduce((s,r)=>s+(+r.a||0),0),b=S[k].reduce((s,r)=>s+(+r.b||0),0);sum.textContent=k=='fee'?`Total paid: ৳${a} · Total due: ৳${b}`:`Total income: ৳${a} · Total expense: ৳${b} · Balance: ৳${a-b}`};total();
+function list(k,i){const P=panels[i];P.textContent='';const sum=el('p',null,P),total=()=>{if(k=='notices'||k=='lib')return;const a=S[k].reduce((s,r)=>s+(+r.a||0),0),b=S[k].reduce((s,r)=>s+(+r.b||0),0);sum.textContent=k=='fee'?`Total paid: ৳${a} · Total due: ৳${b}`:`Total income: ৳${a} · Total expense: ৳${b} · Balance: ৳${a-b}`};total();
 if(!S[k].length)el('p','Nothing added yet.',P);
-S[k].forEach((r,n)=>{const c=el('div',null,P);c.className='r';L[k].forEach(([f,label,type])=>{if(EDIT){const x=el('input',null,c);x.type=type||'text';x.placeholder=label;x.setAttribute('aria-label',label);x.value=r[f]||'';if(f=='t')x.className='w';x.oninput=()=>{r[f]=x.value;total();draw()}}else if(r[f]){const x=el('div',f=='t'?r[f]:label+': '+r[f],c);if(f=='t')x.className='w'}});
+S[k].forEach((r,n)=>{const c=el('div',null,P);c.className='r';L[k].forEach(([f,label,type])=>{if(EDIT){const x=el('input',null,c);x.type=type||'text';x.placeholder=label;x.setAttribute('aria-label',label);x.value=r[f]||'';if(f=='t')x.className='w';x.oninput=()=>{r[f]=x.value;total();draw()}}else if(f=='u'){if(/^https:\/\//.test(r.u||'')){const a=el('a','📄 Open PDF',c);a.href=r.u;a.target='_blank';a.rel='noopener';a.className='w pdf'}}else if(r[f]){const x=el('div',f=='t'?r[f]:label+': '+r[f],c);if(f=='t')x.className='w'}});
 if(EDIT){const x=el('button','✕ Delete',c);x.onclick=()=>{S[k].splice(n,1);list(k,i);draw()}}});
 if(EDIT){const x=el('button','+ Add new',P);x.onclick=()=>{S[k].push({d:'',t:'',a:'',b:''});list(k,i);draw()}}}
 function extra(){const main=document.querySelector('main'),nav=el('nav');main.querySelector('header').after(nav);
-panels=['Routine','Class','Notice','Collection','Chemistry Society'].map((name,i)=>{const b=el('button',name,nav),p=el('section');$('msg').before(p);p.hidden=i>0;if(!i)b.className='on';b.onclick=()=>{panels.forEach((q,j)=>{q.hidden=j!=i;nav.children[j].className=j==i?'on':''})};return p});
-panels[0].append(document.querySelector('div.e'),$('c'),$('save').parentNode);cls();list('notices',2);list('fee',3);list('soc',4)}
+panels=['Routine','Class','Notice','Collection','Chemistry Society','Notes & Books'].map((name,i)=>{const b=el('button',name,nav),p=el('section');$('msg').before(p);p.hidden=i>0;if(!i)b.className='on';b.onclick=()=>{panels.forEach((q,j)=>{q.hidden=j!=i;nav.children[j].className=j==i?'on':''})};return p});
+panels[0].append(document.querySelector('div.e'),$('c'),$('save').parentNode);cls();list('notices',2);list('fee',3);list('soc',4);list('lib',5)}
 function form(){for(const k in F){$(k).textContent='';S[k].forEach((r,i)=>{const box=document.createElement('div');box.className='r';
 for(const [p,type] of F[k]){const e=document.createElement(type=='status'?'select':'input');
 if(type=='status')['Upcoming','Done'].forEach(o=>e.add(new Option(o)));else{e.type=type=='date'?'date':'text';if(type!='date')e.placeholder=type}
