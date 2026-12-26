@@ -57,6 +57,7 @@ th{background:#1f3864;color:#fff}th,td{text-align:center}
 #tick:active span,#tick:hover span{animation-play-state:paused}
 @keyframes run{to{transform:translateX(-100%)}}
 @media(prefers-reduced-motion:reduce){#tick div{white-space:normal}#tick span{animation:none;padding:8px;white-space:pre-wrap}}
+.stick{position:sticky;top:env(safe-area-inset-top,0px);z-index:6;background:var(--bg);padding-top:6px}.stick nav{position:static}.stick #tick{margin-top:0}
 </style>
 <main>
 <header><img src="icon-192.png" alt="Aluminium 13 logo"><div><b>Aluminium 13</b><span>Chemistry Department</span></div></header>
@@ -100,7 +101,7 @@ S[k].forEach((r,n)=>{const c=el('div',null,P);c.className='r';L[k].forEach(([f,l
 if(EDIT){const x=el('button','✕ Delete',c);x.onclick=()=>{S[k].splice(n,1);list(k,i);draw()}}});
 if(EDIT){if(k=='lib'){const l=el('label','Upload a PDF: ',P),f=el('input',null,l);f.type='file';f.accept='application/pdf';f.onchange=()=>upload(f.files[0],u=>{S.lib.push({c:'',t:f.files[0].name.replace(/\.pdf$/i,''),u});list(k,i);draw()})}
 const x=el('button','+ Add new',P);x.onclick=()=>{S[k].push({d:'',t:'',a:'',b:''});list(k,i);draw()}}}
-function extra(){const main=document.querySelector('main'),nav=el('nav');const bar=el('div');bar.className='sem';[1,2].forEach(n=>{const a=el('a',`4th Year · ${n==1?'1st':'2nd'} Semester`,bar);a.href='?sem='+n+(EDIT?'&edit':'');if(n==SEM)a.className='on'});main.querySelector('header').after(bar,nav);
+function extra(){const main=document.querySelector('main'),nav=el('nav');const bar=el('div');bar.className='sem';[1,2].forEach(n=>{const a=el('a',`4th Year · ${n==1?'1st':'2nd'} Semester`,bar);a.href='?sem='+n+(EDIT?'&edit':'');if(n==SEM)a.className='on'});const stick=el('div');stick.className='stick';stick.append($('tick'),nav);main.querySelector('header').after(bar,stick);
 panels=['Routine','Class','Notice','Collection','Chemistry Society','Notes & Books'].map((name,i)=>{const b=el('button',name,nav),p=el('section');$('msg').before(p);p.hidden=i>0;if(!i)b.className='on';b.onclick=()=>{panels.forEach((q,j)=>{q.hidden=j!=i;nav.children[j].className=j==i?'on':''})};return p});
 panels[0].append(document.querySelector('div.e'),$('c'),$('save').parentNode);cls();list('notices',2);list('fee',3);list('soc',4);list('lib',5)}
 function form(){for(const k in F){$(k).textContent='';S[k].forEach((r,i)=>{const box=document.createElement('div');box.className='r';
