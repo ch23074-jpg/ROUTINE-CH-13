@@ -62,10 +62,10 @@ summary{padding:10px 0;opacity:.7;cursor:pointer}
 #fee{display:block;margin-top:10px;text-align:center;padding:13px;border-radius:12px;background:#15803d;color:#fff;font-weight:700;text-decoration:none}
 .media{width:100%;border-radius:10px;grid-column:1/-1}
 .groups{display:flex;gap:8px;margin-top:10px}.groups a{flex:1;text-align:center;padding:12px 6px;border-radius:12px;color:#fff;font-weight:700;text-decoration:none}
+#msgr{position:fixed;right:16px;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:20;width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,#0a66ff,#a033ff);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.35)}main{padding-bottom:90px}
 </style>
 <main>
 <header><img src="icon-192.png" alt="Aluminium 13 logo"><div><b>Aluminium 13</b><span>Chemistry Department</span></div></header>
-<div class="groups e"><a href="https://m.me/j/_56l_gmxgoGdlIOW/?send_source=gc%3Acopy_invite_link_t" target="_blank" rel="noopener" style="background:#0a66ff">💬 Messenger group</a></div>
 <a id="fee" class="e" href="https://ucam.mbstu.ac.bd/Security/Login.aspx" target="_blank" rel="noopener">💳 Pay Semester Fee</a>
 <div id="tick" class="e" hidden><b>NOTICE</b><div><span></span></div></div>
 <button id="bell" class="e" hidden>🔔 Enable notifications</button>
@@ -79,6 +79,7 @@ summary{padding:10px 0;opacity:.7;cursor:pointer}
 <button id="edit" class="e">✎ Edit</button>
 <button id="share" class="e">📤 Share app</button>
 </main>
+<a id="msgr" class="e" href="https://m.me/j/_56l_gmxgoGdlIOW/?send_source=gc%3Acopy_invite_link_t" target="_blank" rel="noopener" aria-label="Messenger group"><svg viewBox="0 0 24 24" width="34" height="34"><path fill="#fff" d="M12 2C6.4 2 2 6.1 2 11.6c0 2.9 1.2 5.4 3.2 7.1V22l3-1.7c1.2.4 2.4.6 3.8.6 5.6 0 10-4.1 10-9.3S17.600 2 12 2z"/><path fill="none" stroke="#0a66ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M6 14l4-4.500 3.500 2.800L18 9.500"/></svg></a>
 <script>
 const $=i=>document.getElementById(i);
 const F={ct:[['d','date'],['t','Teacher'],['c','Chapter'],['s','status']],as:[['t','Teacher'],['d','date'],['c','Assignment topic']]};
@@ -113,7 +114,7 @@ if(k=='gal'){const l=el('label','Upload photos / short videos: ',P),f=el('input'
 const x=el('button','+ Add new',P);x.onclick=()=>{S[k].push({d:'',t:'',a:'',b:''});list(k,i);draw()}}}
 function extra(){const main=document.querySelector('main'),nav=el('nav');const bar=el('div');bar.className='sem';[1,2].forEach(n=>{const a=el('a',`4th Year · ${n==1?'1st':'2nd'} Semester`,bar);a.href='?sem='+n+(EDIT?'&edit':'');if(n==SEM)a.className='on'});const stick=el('div');stick.className='stick';stick.append($('tick'),nav);main.querySelector('header').after(bar,stick);
 panels=['Routine','Class','Notice','Collection','Chemistry Society','Notes & Books','Gallery'].map((name,i)=>{const b=el('button',name,nav),p=el('section');$('msg').before(p);p.hidden=i>0;if(!i)b.className='on';b.onclick=()=>{panels.forEach((q,j)=>{q.hidden=j!=i;nav.children[j].className=j==i?'on':''})};return p});
-panels[0].append(document.querySelector('div.e'),$('c'),$('save').parentNode);const ed=document.querySelector('div.e'),dt=el('details');el('summary','⚙️ Routine editor',dt);dt.append(...ed.childNodes);ed.append(dt);cls();list('notices',2);list('fee',3);list('soc',4);list('lib',5);list('gal',6)}
+panels[0].append(document.querySelector('div.e'),$('c'),$('save').parentNode);document.querySelector('div.e').hidden=true;cls();list('notices',2);list('fee',3);list('soc',4);list('lib',5);list('gal',6)}
 function form(){for(const k in F){$(k).textContent='';S[k].forEach((r,i)=>{const box=document.createElement('div');box.className='r';
 for(const [p,type] of F[k]){const e=document.createElement(type=='status'?'select':'input');
 if(type=='status')['Upcoming','Done'].forEach(o=>e.add(new Option(o)));else{e.type=type=='date'?'date':'text';if(type!='date')e.placeholder=type}
