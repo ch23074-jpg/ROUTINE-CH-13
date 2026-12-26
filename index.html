@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Chemistry Department – Aluminium 13</title><link rel="manifest" href="manifest.json"><link rel="stylesheet" href="enhancements.css"><script src="enhancements.js?v=4" defer></script><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#1f3864">
+<title>Chemistry Department – Aluminium 13</title><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#1f3864">
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <script>
 window.OneSignalDeferred=window.OneSignalDeferred||[];
@@ -20,18 +20,22 @@ OneSignalDeferred.push(async function(OneSignal){
 </script>
 <meta name="claude:search" content="A class routine maker for CT and assignment schedules. Type dates, teachers and topics, then see a colour-coded one-page routine and save it as an image.">
 <style>
-:root{box-sizing:border-box;--bg:#f4f5f8;--card:#fff;--fg:#1f2937;--line:#cbd0da;color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111522;--card:#1b2132;--fg:#e8eaf0;--line:#3a4258;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#111522;--card:#1b2132;--fg:#e8eaf0;--line:#3a4258;color-scheme:dark}
-body{margin:0;background:var(--bg);color:var(--fg);font:15px system-ui,sans-serif}
-main{max-width:720px;margin:auto;padding:14px}
-.r{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px;margin:8px 0;display:grid;grid-template-columns:1fr 1fr;gap:6px}
-input,select,textarea,button{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:7px;padding:8px;min-width:0;box-sizing:border-box;width:100%}
-textarea,.w{grid-column:1/-1}
-button{cursor:pointer}#save{background:#1f3864;color:#fff;font-weight:600}
-canvas{width:100%;height:auto;border:1px solid var(--line);background:#fff}
-@media print{.e{display:none}main{padding:0;max-width:none}canvas{border:0}}
-nav{display:flex;flex-wrap:wrap;gap:6px}nav button{width:auto;flex:1}nav .on{background:#1f3864;color:#fff}.sc{overflow-x:auto}table{border-collapse:collapse}th,td{border:1px solid var(--line);padding:6px;min-width:76px}td input{width:96px}
+:root{box-sizing:border-box;--bg:#f4f7fc;--card:#fff;--fg:#17243a;--muted:#68758b;--line:#e0e7f0;--brand:#244a83;--soft:#eaf1fb;color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#eaf1fb 0,#f7f9fc 230px,var(--bg) 230px);color:var(--fg);font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:900px;margin:auto;padding:18px}main>div.e h2{font-size:clamp(1.35rem,4vw,2rem);line-height:1.2;letter-spacing:-.03em;color:#18365f;margin:8px 0}main h3{font-size:1.05rem;margin:20px 0 10px}
+nav{position:sticky;top:0;z-index:10;display:flex;gap:7px;overflow-x:auto;padding:10px;margin:0 -2px 16px;background:rgba(247,249,252,.94);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+nav button{width:auto;flex:0 0 auto;border:1px solid var(--line);border-radius:999px;padding:9px 15px;background:#fff;color:var(--muted);font-size:.88rem;font-weight:650}nav button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 8px 26px rgba(29,55,91,.06);margin-bottom:14px}
+.r{background:#fff;border:1px solid var(--line);border-radius:13px;padding:12px;margin:10px 0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+input,select,textarea,button{font:inherit;color:var(--fg);background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;min-width:0;box-sizing:border-box;width:100%}textarea,.w{grid-column:1/-1}
+button{cursor:pointer;font-weight:650;transition:background .15s,border-color .15s,transform .15s}button:active{transform:scale(.985)}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #9bbcf0;outline-offset:2px}
+main section>button,#save,#bell{background:var(--brand);color:#fff;border:0;border-radius:11px;padding:11px 16px}#save{font-weight:700}
+canvas{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:14px;background:#fff;box-shadow:0 6px 20px rgba(29,55,91,.06)}
+.sc{overflow-x:auto}table{border-collapse:collapse;width:100%;background:#fff}th,td{border:1px solid var(--line);padding:8px;min-width:76px}th{background:#244a83;color:white}td input{width:96px}
+.note-card{border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0;background:#fbfcff}.note-card h3{margin:0 0 8px;color:var(--brand)}.note-card p{white-space:pre-wrap;margin:0 0 12px}.note-card button{width:auto;min-width:125px;background:var(--soft);color:var(--brand);border-color:#d7e3f4}
+#msg{color:var(--muted);font-size:.88rem}
+@media(max-width:560px){main{padding:10px}section{padding:12px;border-radius:15px}.r{gap:7px;padding:9px}nav{margin:0 -10px 12px;padding:9px 10px}nav button{padding:8px 12px;font-size:.82rem}}
+@media print{nav,.e,section>button,#bell{display:none!important}main{padding:0;max-width:none}canvas{border:0;box-shadow:none}}
 </style>
 <main>
 <button id="bell" class="e" hidden>🔔 Enable notifications</button>
@@ -69,9 +73,22 @@ if(!S[k].length)el('p','Nothing added yet.',P);
 S[k].forEach((r,n)=>{const c=el('div',null,P);c.className='r';L[k].forEach(([f,label,type])=>{if(EDIT){const x=el('input',null,c);x.type=type||'text';x.placeholder=label;x.setAttribute('aria-label',label);x.value=r[f]||'';if(f=='t')x.className='w';x.oninput=()=>{r[f]=x.value;total();draw()}}else if(r[f]){const x=el('div',f=='t'?r[f]:label+': '+r[f],c);if(f=='t')x.className='w'}});
 if(EDIT){const x=el('button','✕ Delete',c);x.onclick=()=>{S[k].splice(n,1);list(k,i);draw()}}});
 if(EDIT){const x=el('button','+ Add new',P);x.onclick=()=>{S[k].push({d:'',t:'',a:'',b:''});list(k,i);draw()}}}
+function shareText(title,text){
+const payload=title+'\\n\\n'+text;
+if(navigator.share){navigator.share({title,text:payload}).catch(()=>{});return}
+if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(payload).then(()=>alert('নোট কপি হয়েছে। এখন Messenger/WhatsApp-এ Paste করুন।')).catch(()=>prompt('নোটটি কপি করুন:',payload));return}
+prompt('নোটটি কপি করুন:',payload)
+}
+function notePanel(){
+const P=panels[5];P.textContent='';
+[['Important Notice',S.n1],['Assignment Notice',S.n2]].forEach(([title,text])=>{
+const card=el('article',null,P);card.className='note-card';el('h3',title,card);el('p',text||'No note available.',card);
+const b=el('button','↗ Share note',card);b.type='button';b.onclick=()=>shareText(title,text||'');
+});
+}
 function extra(){const main=document.querySelector('main'),nav=el('nav');main.prepend(nav);
-panels=['Routine','Class','Notice','Collection','Chemistry Society'].map((name,i)=>{const b=el('button',name,nav),p=el('section');$('msg').before(p);p.hidden=i>0;if(!i)b.className='on';b.onclick=()=>{panels.forEach((q,j)=>{q.hidden=j!=i;nav.children[j].className=j==i?'on':''})};return p});
-panels[0].append(document.querySelector('div.e'),$('c'),$('save').parentNode);cls();list('notices',2);list('fee',3);list('soc',4)}
+panels=['Routine','Class','Notice','Collection','Chemistry Society','Notes'].map((name,i)=>{const b=el('button',name,nav),p=el('section');$('msg').before(p);p.hidden=i>0;if(!i)b.className='on';b.onclick=()=>{panels.forEach((q,j)=>{q.hidden=j!=i;nav.children[j].className=j==i?'on':''})};return p});
+panels[0].append(document.querySelector('div.e'),$('c'),$('save').parentNode);cls();list('notices',2);list('fee',3);list('soc',4);notePanel()}
 function form(){for(const k in F){$(k).textContent='';S[k].forEach((r,i)=>{const box=document.createElement('div');box.className='r';
 for(const [p,type] of F[k]){const e=document.createElement(type=='status'?'select':'input');
 if(type=='status')['Upcoming','Done'].forEach(o=>e.add(new Option(o)));else{e.type=type=='date'?'date':'text';if(type!='date')e.placeholder=type}
