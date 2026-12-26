@@ -76,7 +76,7 @@ ct:[R('2026-12-19',"Helen Ma'am",'Rearrangement','Done'),R('2026-12-21','Ripon S
 as:[R('2027-01-04','Hazrat Ali Sir','The questions given in writing (about 27 questions in total)'),R('2027-01-12','Liton Sir','The provided PDF and the assignments given group-wise'),R('2027-01-12','Delwar Sir','Chapter 1: Electrolytic and Non-electrolytic Solutions (A 19-page PDF has been shared in the WhatsApp group. Take ideas from it and write in your own words; do not copy it word for word.)'),R('','Ripon Sir (Environmental Chemistry)',''),R('','Ripon Sir (Green Chemistry)','')],
 n1:'If anyone has a problem with any of these dates, please contact the CR personally. After that, the schedule will be fixed and no time changes will be allowed.',
 n2:'If you have any questions about the assignments, need any clarification, or notice any incorrect information, you are requested to discuss it in the discussion group.'};
-const EDIT=new URLSearchParams(location.search).has('edit');
+const EDIT=false; // Public visitors are read-only. Admin updates are made through the repository owner account.
 const M=['4103 PDMAR','4104 DRIR','4106 SH','4102 MDH','',''];
 const X={cls:[M,['4103 PDMAR','4101 MAKL','4104 DRIR','4109 DHA(Stat)','',''],['','','','','4104 DRIR','4107 DPKR'],['4102 MDH','4101 MAKL','4106 SH','4105 DRIR','',''],['4101 MAKL','4105 DRIR','4106 SH','4109 DHA(Stat)','','']],notices:[],fee:[],soc:[]};
 const DAYS=['Saturday','Sunday','Monday','Tuesday','Wednesday'],TIMES=['9:00-9:50','10:00-10:50','11:00-11:50','12:00-12:50','1:45-2:25','2:30-3:55'];
@@ -96,7 +96,7 @@ function shareText(title,text){
 const payload=title+'\n\n'+text;
 if(navigator.share){navigator.share({title,text:payload}).catch(()=>{});return}
 if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(payload).then(()=>alert('Note copied. Paste it into Messenger or WhatsApp.')).catch(()=>prompt('Copy this note:',payload));return}
-prompt('নোটটি কপি করুন:',payload)
+prompt('Copy this note:',payload)
 }
 function notePanel(){
 const P=panels[5];P.textContent='';
@@ -109,58 +109,51 @@ function extra(){const main=document.querySelector('main'),nav=el('nav');main.pr
 panels=['Routine','Class','Notice','Collection','Chemistry Society','Notes','Note Library'].map((name,i)=>{const b=el('button',name,nav),p=el('section');$('msg').before(p);p.hidden=i>0;if(!i)b.className='on';b.onclick=()=>{panels.forEach((q,j)=>{q.hidden=j!=i;nav.children[j].className=j==i?'on':''})};return p});
 panels[0].append(document.querySelector('div.e'),$('c'),$('save').parentNode);cls();list('notices',2);list('fee',3);list('soc',4);notePanel();libraryPanel()}
 
-const DB_NAME='al13-note-library',DB_STORE='documents';
-function openNoteDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,1);req.onupgradeneeded=()=>req.result.createObjectStore(DB_STORE,{keyPath:'id',autoIncrement:true});req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
-async function noteDB(action,value){const db=await openNoteDB();return new Promise((resolve,reject)=>{const tx=db.transaction(DB_STORE,action==='get'?'readonly':'readwrite'),store=tx.objectStore(DB_STORE);let req;if(action==='add')req=store.add(value);else if(action==='delete')req=store.delete(value);else req=store.getAll();req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);tx.oncomplete=()=>db.close();tx.onerror=()=>reject(tx.error)})}
-function libraryPanel(){
+
+async function libraryPanel(){
  const P=panels[6];P.textContent='';
- el('h3','Digital Note Library',P);
- const hero=el('div',null,P);hero.className='library-hero';el('h2','Your Study Library',hero);el('p','Import, organize and read your chemistry notes in one place.',hero);
- const intro=el('p','Add handwritten notes, textbook PDFs, lecture notes and study materials.',P);intro.style.color='var(--muted)';
- const tools=el('div',null,P);tools.className='library-tools';
- const category=el('select',null,tools);category.setAttribute('aria-label','Note category');
- [['hand','Hand Note'],['book','Book PDF'],['lecture','Lecture Note'],['other','Other']].forEach(([v,t])=>category.add(new Option(t,v)));
- const picker=el('input',null,tools);picker.type='file';picker.multiple=true;picker.accept='.pdf,.png,.jpg,.jpeg,.webp,.txt,.doc,.docx,application/pdf,image/*,text/plain,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document';picker.setAttribute('aria-label','Import notes');
- const hint=el('small','Supported: PDF, images and TXT. Word documents can be stored and downloaded.',P);hint.style.color='var(--muted)';
- const search=el('input',null,P);search.placeholder='Search your notes…';search.setAttribute('aria-label','Search notes');
+ const hero=el('div',null,P);hero.className='library-hero';el('h2','Your Study Library',hero);el('p','Handwritten notes, textbooks and lecture materials — all in one place.',hero);
+ const intro=el('p','Browse and read the study materials shared by your department.',P);intro.style.color='var(--muted)';
+ const filters=el('div',null,P);filters.className='library-tools';
+ const category=el('select',null,filters);category.setAttribute('aria-label','Filter by category');
+ [['all','All Materials'],['hand','Hand Notes'],['book','Book PDFs'],['lecture','Lecture Notes'],['other','Other']].forEach(([v,t])=>category.add(new Option(t,v)));
+ const search=el('input',null,filters);search.placeholder='Search notes by title or subject…';search.setAttribute('aria-label','Search notes');
  const listBox=el('div',null,P);
- const refresh=async()=>{
+ let items=[];
+ const render=()=>{
   listBox.textContent='';
-  try{
-   const items=await noteDB('get');
-   const q=search.value.trim().toLowerCase();
-   const shown=items.filter(x=>(x.name+' '+x.category).toLowerCase().includes(q)).sort((a,b)=>b.added-a.added);
-   if(!shown.length){const empty=el('div',items.length?'No matching notes found.':'Your library is empty. Import your first note above.',listBox);empty.className='library-empty';return}
-   shown.forEach(item=>{
-    const card=el('div',null,listBox);card.className='library-item';
-    const meta=el('div',null,card);meta.className='meta';el('strong',item.name,meta);
-    const label={hand:'Hand Note',book:'Book PDF',lecture:'Lecture Note',other:'Other'}[item.category]||'Other';
-    el('small',label+' · '+new Date(item.added).toLocaleDateString('en-GB')+' · '+Math.max(1,Math.round(item.file.size/1024))+' KB',meta);
-    const open=el('button','Open',card);open.onclick=()=>openLibraryFile(item);
-    const del=el('button','Delete',card);del.onclick=async()=>{if(confirm('Delete this file from your library?')){await noteDB('delete',item.id);refresh()}};
-   });
-  }catch(err){el('p','Local storage is unavailable in this browser. Please try Chrome.',listBox)}
+  const q=search.value.trim().toLowerCase(),cat=category.value;
+  const shown=items.filter(x=>(cat==='all'||x.category===cat)&&((x.title||'')+' '+(x.subject||'')+' '+(x.teacher||'')).toLowerCase().includes(q));
+  if(!shown.length){const empty=el('div',items.length?'No matching materials found.':'No study materials have been uploaded yet.',listBox);empty.className='library-empty';return}
+  shown.forEach(item=>{
+   const card=el('div',null,listBox);card.className='library-item';
+   const meta=el('div',null,card);meta.className='meta';el('strong',item.title||'Untitled',meta);
+   const labels={hand:'Hand Note',book:'Book PDF',lecture:'Lecture Note',other:'Other'};
+   el('small',[labels[item.category]||'Study Material',item.subject,item.teacher].filter(Boolean).join(' · '),meta);
+   const open=el('button','Read',card);open.onclick=()=>openSharedNote(item);
+  });
  };
- picker.onchange=async()=>{
-  const files=[...picker.files];if(!files.length)return;
-  for(const file of files){try{await noteDB('add',{name:file.name,category:category.value,file,added:Date.now()})}catch(err){alert('Could not save file: '+file.name)}}
-  picker.value='';refresh();
- };
- search.oninput=refresh;
- refresh();
+ category.onchange=render;search.oninput=render;
+ try{
+  const response=await fetch('notes.json?v=1',{cache:'no-store'});
+  if(!response.ok)throw new Error('Could not load notes list');
+  const data=await response.json();items=Array.isArray(data)?data:[];
+  render();
+ }catch(err){const msg=el('p','Could not load the study library. Please refresh the app.',listBox);msg.className='library-empty'}
 }
-function openLibraryFile(item){
+function openSharedNote(item){
+ const url=new URL(item.file,location.href).href;
  const reader=el('div');reader.className='reader';reader.setAttribute('role','dialog');reader.setAttribute('aria-modal','true');
- const url=URL.createObjectURL(item.file),type=item.file.type||'',isPDF=type==='application/pdf'||item.name.toLowerCase().endsWith('.pdf');
- const header=el('header',null,reader);el('strong',item.name,header);
+ const header=el('header',null,reader);el('strong',item.title||'Study Material',header);
  const actions=el('div',null,reader);actions.className='reader-actions';
- if(isPDF){const open=el('a','Open PDF in New Tab',actions);open.href=url;open.target='_blank';open.rel='noopener';open.onclick=()=>{const win=window.open(url,'_blank');if(win)win.focus()};}
- const download=el('a','Download File',actions);download.href=url;download.download=item.name;
- const close=el('button','Close Reader',actions);close.onclick=()=>{URL.revokeObjectURL(url);reader.remove()};
- if(isPDF){const frame=el('iframe',null,reader);frame.src=url+'#toolbar=1&navpanes=0&view=FitH';frame.title=item.name;const note=el('p','If the PDF does not appear here, use “Open PDF in New Tab” or “Download File”.',reader);note.className='reader-note'}
- else if(type.startsWith('image/')){const img=el('img',null,reader);img.src=url;img.alt=item.name}
- else if(type.startsWith('text/')||item.name.toLowerCase().endsWith('.txt')){const pre=el('pre',null,reader);item.file.text().then(t=>pre.textContent=t)}
- else {const msg=el('p','Preview is not available for this file type. Download the file to open it with a compatible app.',reader);msg.style.padding='16px'}
+ const open=el('a','Open in New Tab',actions);open.href=url;open.target='_blank';open.rel='noopener';
+ const download=el('a','Download',actions);download.href=url;download.download='';
+ const close=el('button','Close',actions);close.onclick=()=>reader.remove();
+ const ext=(item.file||'').toLowerCase();
+ if(ext.endsWith('.pdf')){const frame=el('iframe',null,reader);frame.src=url+'#toolbar=1&navpanes=0&view=FitH';frame.title=item.title||'PDF'}
+ else if(/\.(png|jpe?g|webp|gif)$/i.test(ext)){const img=el('img',null,reader);img.src=url;img.alt=item.title||'Study note'}
+ else if(ext.endsWith('.txt')){const pre=el('pre',null,reader);fetch(url).then(r=>r.text()).then(t=>pre.textContent=t).catch(()=>pre.textContent='Unable to load this text file.')}
+ else {el('p','Preview is not available for this file type. Use Open in New Tab or Download.',reader)}
  document.body.append(reader);
 }
 
@@ -204,7 +197,7 @@ const blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json;charset=u
 down(blob,'data.json');
 $('msg').textContent='data.json downloaded. Replace the repository data.json file with this file on GitHub to publish. This app does not store GitHub access tokens.';
 }
-if(!EDIT){const l=document.createElement('a');l.href='?edit';l.textContent='✎ Edit';l.style.cssText='display:block;padding:12px 0;color:inherit';$('msg').after(l)}
+
 const down=(b,n)=>{const l=document.createElement('a');l.href=URL.createObjectURL(b);l.download=n;l.click();setTimeout(()=>URL.revokeObjectURL(l.href),5000)};
 $('save').hidden=false;
 $('save').onclick=()=>c.toBlob(b=>down(b,'routine.png'));
