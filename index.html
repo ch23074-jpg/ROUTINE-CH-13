@@ -60,9 +60,12 @@ th{background:#1f3864;color:#fff}th,td{text-align:center}
 .stick{position:sticky;top:env(safe-area-inset-top,0px);z-index:6;background:var(--bg);padding-top:6px}.stick nav{position:static}.stick #tick{margin-top:0}
 summary{padding:10px 0;opacity:.7;cursor:pointer}
 #fee{display:block;margin-top:10px;text-align:center;padding:13px;border-radius:12px;background:#15803d;color:#fff;font-weight:700;text-decoration:none}
+.media{width:100%;border-radius:10px;grid-column:1/-1}
+.groups{display:flex;gap:8px;margin-top:10px}.groups a{flex:1;text-align:center;padding:12px 6px;border-radius:12px;color:#fff;font-weight:700;text-decoration:none}
 </style>
 <main>
 <header><img src="icon-192.png" alt="Aluminium 13 logo"><div><b>Aluminium 13</b><span>Chemistry Department</span></div></header>
+<div class="groups e"><a href="https://m.me/j/_56l_gmxgoGdlIOW/?send_source=gc%3Acopy_invite_link_t" target="_blank" rel="noopener" style="background:#0a66ff">💬 Messenger group</a></div>
 <a id="fee" class="e" href="https://ucam.mbstu.ac.bd/Security/Login.aspx" target="_blank" rel="noopener">💳 Pay Semester Fee</a>
 <div id="tick" class="e" hidden><b>NOTICE</b><div><span></span></div></div>
 <button id="bell" class="e" hidden>🔔 Enable notifications</button>
@@ -89,24 +92,28 @@ let EDIT=new URLSearchParams(location.search).has('edit');
 const SEM=new URLSearchParams(location.search).get('sem')==='2'?2:1,FILE=SEM==2?'data2.json':'data.json';
 if(SEM==2)S={ct:[],as:[],n1:'',n2:'',cls:Array.from({length:5},()=>Array(6).fill('')),notices:[],fee:[],soc:[],lib:[]};
 const M=['4103 PDMAR','4104 DRIR','4106 SH','4102 MDH','',''];
-const X={cls:[M,['4103 PDMAR','4101 MAKL','4104 DRIR','4109 DHA(Stat)','',''],['','','','','4104 DRIR','4107 DPKR'],['4102 MDH','4101 MAKL','4106 SH','4105 DRIR','',''],['4101 MAKL','4105 DRIR','4106 SH','4109 DHA(Stat)','','']],notices:[],fee:[],soc:[],lib:[]};
+const X={cls:[M,['4103 PDMAR','4101 MAKL','4104 DRIR','4109 DHA(Stat)','',''],['','','','','4104 DRIR','4107 DPKR'],['4102 MDH','4101 MAKL','4106 SH','4105 DRIR','',''],['4101 MAKL','4105 DRIR','4106 SH','4109 DHA(Stat)','','']],notices:[],fee:[],soc:[],lib:[],gal:[]};
 const DAYS=['Saturday','Sunday','Monday','Tuesday','Wednesday'],TIMES=['9:00-9:50','10:00-10:50','11:00-11:50','12:00-12:50','1:45-2:25','2:30-3:55'];
 const CC={4101:'#d8c4e8',4102:'#d0e2b8',4103:'#c2d8ee',4104:'#fcd9c4',4105:'#fce6a2',4106:'#f3cde0',4107:'#c9ece6',4109:'#dde1e8'};
-const L={lib:[['c','Course / Subject'],['t','Note or book title'],['u','PDF link (Google Drive)','url']],notices:[['d','Date','date'],['t','Notice']],fee:[['d','Date','date'],['t','Purpose / Roll'],['a','Paid (৳)','number'],['b','Due (৳)','number']],soc:[['d','Date','date'],['t','Details'],['a','Income (৳)','number'],['b','Expense (৳)','number']]};
+const L={gal:[['t','Caption'],['u','Photo / video link','url']],lib:[['c','Course / Subject'],['t','Note or book title'],['u','PDF link (Google Drive)','url']],notices:[['d','Date','date'],['t','Notice']],fee:[['d','Date','date'],['t','Purpose / Roll'],['a','Paid (৳)','number'],['b','Due (৳)','number']],soc:[['d','Date','date'],['t','Details'],['a','Income (৳)','number'],['b','Expense (৳)','number']]};
 const el=(n,t,p)=>{const e=document.createElement(n);if(t!=null)e.textContent=t;if(p)p.append(e);return e};
 let panels;
 function cls(){const P=panels[1];P.textContent='';el('h3','Class Routine — Room CHEM401',P);const w=el('div',null,P);w.className='sc';const t=el('table',null,w),h=el('tr',null,t);['Day',...TIMES].forEach(x=>el('th',x,h));
 S.cls.forEach((row,i)=>{const r=el('tr',null,t);el('th',DAYS[i],r);row.forEach((v,j)=>{const d=el('td',null,r),paint=x=>{d.style.background=CC[x.slice(0,4)]||'';d.style.color=CC[x.slice(0,4)]?'#111':''};paint(v);
 if(EDIT){const n=el('input',null,d);n.value=v;n.oninput=()=>{row[j]=n.value;paint(n.value);draw()}}else d.textContent=v})})}
-function list(k,i){const P=panels[i];P.textContent='';const sum=el('p',null,P),total=()=>{if(k=='notices'||k=='lib')return;const a=S[k].reduce((s,r)=>s+(+r.a||0),0),b=S[k].reduce((s,r)=>s+(+r.b||0),0);sum.textContent=k=='fee'?`Total paid: ৳${a} · Total due: ৳${b}`:`Total income: ৳${a} · Total expense: ৳${b} · Balance: ৳${a-b}`};total();
+function list(k,i){const P=panels[i];P.textContent='';const sum=el('p',null,P),total=()=>{if(k=='notices'||k=='lib'||k=='gal')return;const a=S[k].reduce((s,r)=>s+(+r.a||0),0),b=S[k].reduce((s,r)=>s+(+r.b||0),0);sum.textContent=k=='fee'?`Total paid: ৳${a} · Total due: ৳${b}`:`Total income: ৳${a} · Total expense: ৳${b} · Balance: ৳${a-b}`};total();
 if(!S[k].length)el('p','Nothing added yet.',P);
-S[k].forEach((r,n)=>{const c=el('div',null,P);c.className='r';L[k].forEach(([f,label,type])=>{if(EDIT){const x=el('input',null,c);x.type=type||'text';x.placeholder=label;x.setAttribute('aria-label',label);x.value=r[f]||'';if(f=='t')x.className='w';x.oninput=()=>{r[f]=x.value;total();draw()}}else if(f=='u'){if(/^https:\/\//.test(r.u||'')){const a=el('a','📄 Open PDF',c);a.href=r.u;a.target='_blank';a.rel='noopener';a.className='w pdf'}}else if(r[f]){const x=el('div',f=='t'?r[f]:label+': '+r[f],c);if(f=='t')x.className='w'}});
+S[k].forEach((r,n)=>{const c=el('div',null,P);c.className='r';L[k].forEach(([f,label,type])=>{if(EDIT){const x=el('input',null,c);x.type=type||'text';x.placeholder=label;x.setAttribute('aria-label',label);x.value=r[f]||'';if(f=='t')x.className='w';x.oninput=()=>{r[f]=x.value;total();draw()}}else if(f=='u'&&k=='gal'){const u=r.u||'';if(!/^https:\/\//.test(u))return;
+if(/\.jpg$/i.test(u)){const m=el('img',null,c);m.src=u;m.alt=r.t||'Photo';m.loading='lazy';m.className='w media'}
+else if(/\.mp4$/i.test(u)){const m=el('video',null,c);m.src=u;m.controls=true;m.preload='metadata';m.className='w media'}
+else{const a=el('a','▶ Watch / Open',c);a.href=u;a.target='_blank';a.rel='noopener';a.className='w pdf'}}else if(f=='u'){if(/^https:\/\//.test(r.u||'')){const a=el('a','📄 Open PDF',c);a.href=r.u;a.target='_blank';a.rel='noopener';a.className='w pdf'}}else if(r[f]){const x=el('div',f=='t'?r[f]:label+': '+r[f],c);if(f=='t')x.className='w'}});
 if(EDIT){const x=el('button','✕ Delete',c);x.onclick=()=>{S[k].splice(n,1);list(k,i);draw()}}});
 if(EDIT){if(k=='lib'){const l=el('label','Upload a PDF: ',P),f=el('input',null,l);f.type='file';f.accept='application/pdf';f.onchange=()=>upload(f.files[0],u=>{S.lib.push({c:'',t:f.files[0].name.replace(/\.pdf$/i,''),u});list(k,i);draw()})}
+if(k=='gal'){const l=el('label','Upload photos / short videos: ',P),f=el('input',null,l);f.type='file';f.accept='image/*,video/mp4';f.multiple=true;f.onchange=()=>media([...f.files])}
 const x=el('button','+ Add new',P);x.onclick=()=>{S[k].push({d:'',t:'',a:'',b:''});list(k,i);draw()}}}
 function extra(){const main=document.querySelector('main'),nav=el('nav');const bar=el('div');bar.className='sem';[1,2].forEach(n=>{const a=el('a',`4th Year · ${n==1?'1st':'2nd'} Semester`,bar);a.href='?sem='+n+(EDIT?'&edit':'');if(n==SEM)a.className='on'});const stick=el('div');stick.className='stick';stick.append($('tick'),nav);main.querySelector('header').after(bar,stick);
-panels=['Routine','Class','Notice','Collection','Chemistry Society','Notes & Books'].map((name,i)=>{const b=el('button',name,nav),p=el('section');$('msg').before(p);p.hidden=i>0;if(!i)b.className='on';b.onclick=()=>{panels.forEach((q,j)=>{q.hidden=j!=i;nav.children[j].className=j==i?'on':''})};return p});
-panels[0].append(document.querySelector('div.e'),$('c'),$('save').parentNode);const ed=document.querySelector('div.e'),dt=el('details');el('summary','⚙️ Routine editor',dt);dt.append(...ed.childNodes);ed.append(dt);cls();list('notices',2);list('fee',3);list('soc',4);list('lib',5)}
+panels=['Routine','Class','Notice','Collection','Chemistry Society','Notes & Books','Gallery'].map((name,i)=>{const b=el('button',name,nav),p=el('section');$('msg').before(p);p.hidden=i>0;if(!i)b.className='on';b.onclick=()=>{panels.forEach((q,j)=>{q.hidden=j!=i;nav.children[j].className=j==i?'on':''})};return p});
+panels[0].append(document.querySelector('div.e'),$('c'),$('save').parentNode);const ed=document.querySelector('div.e'),dt=el('details');el('summary','⚙️ Routine editor',dt);dt.append(...ed.childNodes);ed.append(dt);cls();list('notices',2);list('fee',3);list('soc',4);list('lib',5);list('gal',6)}
 function form(){for(const k in F){$(k).textContent='';S[k].forEach((r,i)=>{const box=document.createElement('div');box.className='r';
 for(const [p,type] of F[k]){const e=document.createElement(type=='status'?'select':'input');
 if(type=='status')['Upcoming','Done'].forEach(o=>e.add(new Option(o)));else{e.type=type=='date'?'date':'text';if(type!='date')e.placeholder=type}
@@ -171,6 +178,13 @@ alert('Edit code saved. It works in a few minutes.')}catch(e){alert('Not saved (
 async function publish(){$('msg').textContent='Publishing…';
 try{const r=await put(FILE,b64(new TextEncoder().encode(JSON.stringify(S))),SHA||undefined);SHA=r.content.sha;$('msg').textContent='Published. Everyone will see it in a few minutes.'}
 catch(e){$('msg').textContent=e===409?'Someone else published first. Reopen the app, then make your change again.':'Not published (error '+e+')'}}
+async function media(files){let n=0;for(const f of files){$('msg').textContent=`Uploading ${++n} of ${files.length}…`;
+try{let blob=f,ext='mp4';
+if(f.type.startsWith('image/')){const im=await createImageBitmap(f),k=Math.min(1,1600/Math.max(im.width,im.height)),v=document.createElement('canvas');v.width=im.width*k;v.height=im.height*k;v.getContext('2d').drawImage(im,0,0,v.width,v.height);blob=await new Promise(r=>v.toBlob(r,'image/jpeg',.82));ext='jpg'}
+else if(f.type!='video/mp4'||f.size>20e6){alert(f.name+': only MP4 videos under 20 MB. Use a YouTube or Drive link for bigger ones.');continue}
+const path=`files/${Date.now()}.${ext}`;await put(path,b64(new Uint8Array(await blob.arrayBuffer())));
+S.gal.unshift({t:'',u:'https://ch23074-jpg.github.io/ROUTINE-CH-13/'+path});list('gal',6);draw()}catch(e){return $('msg').textContent='Upload failed (error '+e+')'}}
+$('msg').textContent='Upload finished. Wait a few minutes, then tap Publish for everyone.'}
 async function upload(f,done){if(!f)return;if(f.type!='application/pdf'||f.size>20e6)return alert('Choose a PDF under 20 MB.');
 $('msg').textContent='Uploading PDF…';const path='files/'+Date.now()+'.pdf';
 try{await put(path,b64(new Uint8Array(await f.arrayBuffer())));done('https://ch23074-jpg.github.io/ROUTINE-CH-13/'+path);$('msg').textContent='PDF uploaded. Now tap Publish for everyone.'}
