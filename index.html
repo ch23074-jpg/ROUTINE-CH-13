@@ -51,9 +51,16 @@ th{background:#1f3864;color:#fff}th,td{text-align:center}
 #edit{margin-top:14px;padding:12px}
 #share{margin-top:14px;padding:12px;background:#1f3864;color:#fff;border:0}
 .sem{display:flex;gap:8px;margin-top:10px}.sem a{flex:1;text-align:center;padding:12px 6px;border:2px solid #2563eb;border-radius:12px;color:inherit;text-decoration:none;font-weight:700}.sem .on{background:#2563eb;color:#fff}
+#tick{display:flex;align-items:center;margin-top:10px;background:#fde047;color:#111;border:2px solid #dc2626;border-radius:12px;overflow:hidden;font-weight:700}
+#tick[hidden]{display:none}#tick b{background:#dc2626;color:#fff;padding:12px 10px;position:relative;z-index:1}
+#tick div{flex:1;overflow:hidden;white-space:nowrap}#tick span{display:inline-block;padding-left:100%;white-space:pre;animation:run 20s linear infinite}
+#tick:active span,#tick:hover span{animation-play-state:paused}
+@keyframes run{to{transform:translateX(-100%)}}
+@media(prefers-reduced-motion:reduce){#tick div{white-space:normal}#tick span{animation:none;padding:8px;white-space:pre-wrap}}
 </style>
 <main>
 <header><img src="icon-192.png" alt="Aluminium 13 logo"><div><b>Aluminium 13</b><span>Chemistry Department</span></div></header>
+<div id="tick" class="e" hidden><b>NOTICE</b><div><span></span></div></div>
 <button id="bell" class="e" hidden>🔔 Enable notifications</button>
 <div class="e"><h3>CT Routine</h3><div id="ct"></div><button data-add="ct">+ Add CT</button>
 <h3>Assignment Routine</h3><div id="as"></div><button data-add="as">+ Add assignment</button>
@@ -122,7 +129,13 @@ note('Important Notice',S.n1);y+=30;
 title('Assignment Routine');
 table([80,300,560,240],[{v:['No.','Teacher Name','Assignment Topic','Submission Date']},...by(S.as).map((r,i)=>({v:[i+1,r.t,r.c||'Pending',date(r.d)],b:1,f:color(r.t)}))]);
 note('Assignment Notice',S.n2);return y+30}
-function draw(){c.width=W;c.height=4000;const h=paint();c.height=h;g.fillStyle='#fff';g.fillRect(0,0,W,h);paint();
+function ticker(){const now=new Date().toLocaleDateString('en-CA');
+const next=S.ct.filter(r=>r.d>=now&&r.s!='Done').sort((a,b)=>a.d.localeCompare(b.d))[0];
+const items=(S.notices||[]).filter(n=>n.t).reverse().map(n=>'📢 '+n.t);
+if(next)items.push(`📝 Next CT: ${date(next.d)} (${day(next.d)}) — ${next.t}${next.c?', '+next.c:''}`);
+const box=$('tick'),sp=box.lastElementChild.firstElementChild,text=items.join('     ★     ');
+box.hidden=!text;if(sp.textContent!==text){sp.textContent=text;sp.style.animationDuration=Math.max(12,text.length/6)+'s'}}
+function draw(){ticker();c.width=W;c.height=4000;const h=paint();c.height=h;g.fillStyle='#fff';g.fillRect(0,0,W,h);paint();
 try{if(EDIT)localStorage.setItem('draft'+SEM,JSON.stringify({sha:SHA,S}))}catch(e){}}
 const addBtns=()=>document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{S[b.dataset.add].push(R('','','','Upcoming'));form();draw()});
 (async()=>{try{S=await(await fetch(FILE,{cache:'no-store'})).json()}catch(e){}
