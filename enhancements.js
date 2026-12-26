@@ -4,7 +4,7 @@ const make=(tag,attrs,parent,text)=>{const e=document.createElement(tag);Object.
 const download=(blob,name)=>{const u=URL.createObjectURL(blob),a=make('a',{href:u,download:name});a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000)};
 const safeName='aluminium13-backup-'+new Date().toISOString().slice(0,10)+'.json';
 async function boot(){
-const main=$('main'),nav=$('nav');if(!main)return;for(let i=0;!nav&&i<80;i++){await new Promise(r=>setTimeout(r,150));}if(!nav)return;
+const main=$('main');if(!main)return;let nav=$('nav');for(let i=0;!nav&&i<120;i++){await new Promise(r=>setTimeout(r,150));nav=$('nav');}if(!nav)return;
 const first=main.querySelector('h2')||main.firstElementChild;
 const tools=make('div',{id:'al13-tools','aria-label':'App tools'},main);
 const dashboard=make('section',{id:'al13-dashboard','aria-label':'Routine overview'},main);
