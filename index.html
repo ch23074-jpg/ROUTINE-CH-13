@@ -58,6 +58,7 @@ th{background:#1f3864;color:#fff}th,td{text-align:center}
 @keyframes run{to{transform:translateX(-100%)}}
 @media(prefers-reduced-motion:reduce){#tick div{white-space:normal}#tick span{animation:none;padding:8px;white-space:pre-wrap}}
 .stick{position:sticky;top:env(safe-area-inset-top,0px);z-index:6;background:var(--bg);padding-top:6px}.stick nav{position:static}.stick #tick{margin-top:0}
+summary{padding:10px 0;opacity:.7;cursor:pointer}
 </style>
 <main>
 <header><img src="icon-192.png" alt="Aluminium 13 logo"><div><b>Aluminium 13</b><span>Chemistry Department</span></div></header>
@@ -66,7 +67,7 @@ th{background:#1f3864;color:#fff}th,td{text-align:center}
 <div class="e"><h3>CT Routine</h3><div id="ct"></div><button data-add="ct">+ Add CT</button>
 <h3>Assignment Routine</h3><div id="as"></div><button data-add="as">+ Add assignment</button>
 <h3>Notes</h3><textarea id="n1" rows="3"></textarea><textarea id="n2" rows="3"></textarea>
-<h3>Preview</h3></div>
+</div>
 <canvas id="c"></canvas>
 <p class="e"><button id="save" hidden>Save as image</button></p>
 <p class="e" id="msg"></p>
@@ -103,7 +104,7 @@ if(EDIT){if(k=='lib'){const l=el('label','Upload a PDF: ',P),f=el('input',null,l
 const x=el('button','+ Add new',P);x.onclick=()=>{S[k].push({d:'',t:'',a:'',b:''});list(k,i);draw()}}}
 function extra(){const main=document.querySelector('main'),nav=el('nav');const bar=el('div');bar.className='sem';[1,2].forEach(n=>{const a=el('a',`4th Year · ${n==1?'1st':'2nd'} Semester`,bar);a.href='?sem='+n+(EDIT?'&edit':'');if(n==SEM)a.className='on'});const stick=el('div');stick.className='stick';stick.append($('tick'),nav);main.querySelector('header').after(bar,stick);
 panels=['Routine','Class','Notice','Collection','Chemistry Society','Notes & Books'].map((name,i)=>{const b=el('button',name,nav),p=el('section');$('msg').before(p);p.hidden=i>0;if(!i)b.className='on';b.onclick=()=>{panels.forEach((q,j)=>{q.hidden=j!=i;nav.children[j].className=j==i?'on':''})};return p});
-panels[0].append(document.querySelector('div.e'),$('c'),$('save').parentNode);cls();list('notices',2);list('fee',3);list('soc',4);list('lib',5)}
+panels[0].append(document.querySelector('div.e'),$('c'),$('save').parentNode);const ed=document.querySelector('div.e'),dt=el('details');el('summary','⚙️ Routine editor',dt);dt.append(...ed.childNodes);ed.append(dt);cls();list('notices',2);list('fee',3);list('soc',4);list('lib',5)}
 function form(){for(const k in F){$(k).textContent='';S[k].forEach((r,i)=>{const box=document.createElement('div');box.className='r';
 for(const [p,type] of F[k]){const e=document.createElement(type=='status'?'select':'input');
 if(type=='status')['Upcoming','Done'].forEach(o=>e.add(new Option(o)));else{e.type=type=='date'?'date':'text';if(type!='date')e.placeholder=type}
