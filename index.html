@@ -74,7 +74,7 @@ S[k].forEach((r,n)=>{const c=el('div',null,P);c.className='r';L[k].forEach(([f,l
 if(EDIT){const x=el('button','✕ Delete',c);x.onclick=()=>{S[k].splice(n,1);list(k,i);draw()}}});
 if(EDIT){const x=el('button','+ Add new',P);x.onclick=()=>{S[k].push({d:'',t:'',a:'',b:''});list(k,i);draw()}}}
 function shareText(title,text){
-const payload=title+'\\n\\n'+text;
+const payload=title+'\n\n'+text;
 if(navigator.share){navigator.share({title,text:payload}).catch(()=>{});return}
 if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(payload).then(()=>alert('নোট কপি হয়েছে। এখন Messenger/WhatsApp-এ Paste করুন।')).catch(()=>prompt('নোটটি কপি করুন:',payload));return}
 prompt('নোটটি কপি করুন:',payload)
