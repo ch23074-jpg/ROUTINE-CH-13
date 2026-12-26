@@ -63,7 +63,18 @@ summary{padding:10px 0;opacity:.7;cursor:pointer}
 .media{width:100%;border-radius:10px;grid-column:1/-1}
 .groups{display:flex;gap:8px;margin-top:10px}.groups a{flex:1;text-align:center;padding:12px 6px;border-radius:12px;color:#fff;font-weight:700;text-decoration:none}
 #msgr{position:fixed;right:16px;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:20;width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,#0a66ff,#a033ff);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.35)}main{padding-bottom:90px}
+#gate{position:fixed;inset:0;z-index:1000;background:linear-gradient(160deg,#0b1530,#1f3864);display:flex;align-items:center;justify-content:center;padding:20px;color:#fff;text-align:center}
+#gate>div{width:100%;max-width:340px}#gate img{width:110px;height:110px;border-radius:50%}#gate input{margin:6px 0 10px;text-align:center}#gate button{background:#2563eb;color:#fff;border:0;padding:12px}
 </style>
+<div id="gate" class="e"><div><img src="icon-192.png" alt=""><h2>Aluminium 13</h2><p>Student Login</p>
+<input id="sid" placeholder="Student ID (e.g. CH23000)" autocapitalize="characters" autocomplete="username"><button id="go">Log in</button><p id="gerr"></p></div></div>
+<script>
+(()=>{const ok=v=>/^(CH2[23]\d{3}|CH21037)$/.test(v),g=document.getElementById('gate'),i=document.getElementById('sid');
+let saved='';try{saved=localStorage.getItem('sid')||''}catch(e){}
+if(ok(saved)){g.remove();return}
+const login=()=>{const v=i.value.replace(/[\s-]/g,'').toUpperCase();if(!ok(v)){document.getElementById('gerr').textContent='This ID is not approved.';return}try{localStorage.setItem('sid',v)}catch(e){}g.remove()};
+document.getElementById('go').onclick=login;i.onkeydown=e=>{if(e.key==='Enter')login()}})();
+</script>
 <main>
 <header><img src="icon-192.png" alt="Aluminium 13 logo"><div><b>Aluminium 13</b><span>Chemistry Department</span></div></header>
 <a id="fee" class="e" href="https://ucam.mbstu.ac.bd/Security/Login.aspx" target="_blank" rel="noopener">💳 Pay Semester Fee</a>
