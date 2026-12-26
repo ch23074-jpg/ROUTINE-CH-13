@@ -48,6 +48,7 @@ section>p:first-child:not(:empty){background:var(--card);border-radius:14px;padd
 th{background:#1f3864;color:#fff}th,td{text-align:center}
 @media print{header,nav{display:none}}
 .pdf{display:block;text-align:center;background:#1f3864;color:#fff;border-radius:10px;padding:10px;text-decoration:none}
+#share{margin-top:14px;padding:12px;background:#1f3864;color:#fff;border:0}
 </style>
 <main>
 <header><img src="icon-192.png" alt="Aluminium 13 logo"><div><b>Aluminium 13</b><span>Chemistry Department</span></div></header>
@@ -59,6 +60,7 @@ th{background:#1f3864;color:#fff}th,td{text-align:center}
 <canvas id="c"></canvas>
 <p class="e"><button id="save" hidden>Save as image</button></p>
 <p class="e" id="msg"></p>
+<button id="share" class="e">📤 Share app</button>
 </main>
 <script>
 const $=i=>document.getElementById(i);
@@ -136,5 +138,10 @@ const down=(b,n)=>{const l=document.createElement('a');l.href=URL.createObjectUR
 $('save').hidden=false;
 $('save').onclick=()=>c.toBlob(b=>down(b,'routine.png'));
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script>
+<script>
+document.getElementById('share').onclick=async()=>{const url='https://ch23074-jpg.github.io/ROUTINE-CH-13/',b=document.getElementById('share');
+try{if(navigator.share)await navigator.share({title:'Aluminium 13',text:'Chemistry Department – Aluminium 13 app',url});
+else{await navigator.clipboard.writeText(url);b.textContent='Link copied ✓'}}catch(e){if(e.name!=='AbortError')b.textContent=url}};
 </script>
 </html>
