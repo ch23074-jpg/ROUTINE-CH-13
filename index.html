@@ -48,6 +48,7 @@ section>p:first-child:not(:empty){background:var(--card);border-radius:14px;padd
 th{background:#1f3864;color:#fff}th,td{text-align:center}
 @media print{header,nav{display:none}}
 .pdf{display:block;text-align:center;background:#1f3864;color:#fff;border-radius:10px;padding:10px;text-decoration:none}
+#edit{margin-top:14px;padding:12px}
 #share{margin-top:14px;padding:12px;background:#1f3864;color:#fff;border:0}
 </style>
 <main>
@@ -60,6 +61,7 @@ th{background:#1f3864;color:#fff}th,td{text-align:center}
 <canvas id="c"></canvas>
 <p class="e"><button id="save" hidden>Save as image</button></p>
 <p class="e" id="msg"></p>
+<button id="edit" class="e">✎ Edit</button>
 <button id="share" class="e">📤 Share app</button>
 </main>
 <script>
@@ -86,7 +88,8 @@ function list(k,i){const P=panels[i];P.textContent='';const sum=el('p',null,P),t
 if(!S[k].length)el('p','Nothing added yet.',P);
 S[k].forEach((r,n)=>{const c=el('div',null,P);c.className='r';L[k].forEach(([f,label,type])=>{if(EDIT){const x=el('input',null,c);x.type=type||'text';x.placeholder=label;x.setAttribute('aria-label',label);x.value=r[f]||'';if(f=='t')x.className='w';x.oninput=()=>{r[f]=x.value;total();draw()}}else if(f=='u'){if(/^https:\/\//.test(r.u||'')){const a=el('a','📄 Open PDF',c);a.href=r.u;a.target='_blank';a.rel='noopener';a.className='w pdf'}}else if(r[f]){const x=el('div',f=='t'?r[f]:label+': '+r[f],c);if(f=='t')x.className='w'}});
 if(EDIT){const x=el('button','✕ Delete',c);x.onclick=()=>{S[k].splice(n,1);list(k,i);draw()}}});
-if(EDIT){const x=el('button','+ Add new',P);x.onclick=()=>{S[k].push({d:'',t:'',a:'',b:''});list(k,i);draw()}}}
+if(EDIT){if(k=='lib'){const l=el('label','Upload a PDF: ',P),f=el('input',null,l);f.type='file';f.accept='application/pdf';f.onchange=()=>upload(f.files[0],u=>{S.lib.push({c:'',t:f.files[0].name.replace(/\.pdf$/i,''),u});list(k,i);draw()})}
+const x=el('button','+ Add new',P);x.onclick=()=>{S[k].push({d:'',t:'',a:'',b:''});list(k,i);draw()}}}
 function extra(){const main=document.querySelector('main'),nav=el('nav');main.querySelector('header').after(nav);
 panels=['Routine','Class','Notice','Collection','Chemistry Society','Notes & Books'].map((name,i)=>{const b=el('button',name,nav),p=el('section');$('msg').before(p);p.hidden=i>0;if(!i)b.className='on';b.onclick=()=>{panels.forEach((q,j)=>{q.hidden=j!=i;nav.children[j].className=j==i?'on':''})};return p});
 panels[0].append(document.querySelector('div.e'),$('c'),$('save').parentNode);cls();list('notices',2);list('fee',3);list('soc',4);list('lib',5)}
@@ -117,33 +120,48 @@ title('Assignment Routine');
 table([80,300,560,240],[{v:['No.','Teacher Name','Assignment Topic','Submission Date']},...by(S.as).map((r,i)=>({v:[i+1,r.t,r.c||'Pending',date(r.d)],b:1,f:color(r.t)}))]);
 note('Assignment Notice',S.n2);return y+30}
 function draw(){c.width=W;c.height=4000;const h=paint();c.height=h;g.fillStyle='#fff';g.fillRect(0,0,W,h);paint();
-try{if(EDIT)localStorage.setItem('draft',JSON.stringify(S))}catch(e){}}
+try{if(EDIT)localStorage.setItem('draft',JSON.stringify({sha:SHA,S}))}catch(e){}}
 const addBtns=()=>document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{S[b.dataset.add].push(R('','','','Upcoming'));form();draw()});
 (async()=>{try{S=await(await fetch('data.json',{cache:'no-store'})).json()}catch(e){}
-if(EDIT&&!localStorage.getItem('ghkey')){EDIT=false;const k=(prompt('Admin only. Paste your GitHub token')||'').trim();
-if(k)try{const r=await fetch('https://api.github.com/repos/ch23074-jpg/ROUTINE-CH-13',{headers:{Authorization:'Bearer '+k}});
-if(r.ok&&(await r.json()).permissions?.push){localStorage.setItem('ghkey',k);EDIT=true}}catch(e){}
-if(!EDIT)alert('View only. Editing is for the admin.')}
-if(EDIT){try{const v=JSON.parse(localStorage.getItem('draft'));if(v&&v.ct&&v.as)S=v}catch(e){}
-for(const k of ['n1','n2']){$(k).value=S[k];$(k).oninput=()=>{S[k]=$(k).value;draw()}}addBtns();form();
-const p=document.createElement('button');p.textContent='Publish for everyone';p.onclick=publish;$('msg').before(p)}
+if(EDIT&&!tok())EDIT=await login();
+if(EDIT){try{const r=await gh('/contents/data.json');if(!r.ok)throw r.status;const j=await r.json();SHA=j.sha;S=JSON.parse(new TextDecoder().decode(un64(j.content)));
+const v=JSON.parse(localStorage.getItem('draft'));if(v&&v.sha===SHA)S=v.S}catch(e){if(!SHA){localStorage.removeItem('ghkey');sessionStorage.removeItem('ghkey');EDIT=false;alert('Could not open editing. Check the code or connection.')}}}
+if(EDIT){for(const k of ['n1','n2']){$(k).value=S[k];$(k).oninput=()=>{S[k]=$(k).value;draw()}}addBtns();form();
+const p=document.createElement('button');p.textContent='Publish for everyone';p.onclick=publish;$('msg').before(p);if(localStorage.getItem('ghkey')){const q=document.createElement('button');q.textContent='🔑 Set edit code';q.onclick=setCode;$('msg').before(q)}}
 else document.querySelector('div.e').hidden=true;
 S=Object.assign(structuredClone(X),S);extra();draw()})();
-async function publish(){let k=localStorage.getItem('ghkey');
-if(!k){k=(prompt('Paste your GitHub token')||'').trim();if(!k)return}
-const u='https://api.github.com/repos/ch23074-jpg/ROUTINE-CH-13/contents/data.json',h={Authorization:'Bearer '+k,Accept:'application/vnd.github+json'};
-$('msg').textContent='Publishing…';
-try{const o=await fetch(u+'?t='+Date.now(),{headers:h,cache:'no-store'});if(!o.ok)throw o.status;
-const r=await fetch(u,{method:'PUT',headers:h,body:JSON.stringify({message:'Update routine',sha:(await o.json()).sha,content:btoa(unescape(encodeURIComponent(JSON.stringify(S))))})});if(!r.ok)throw r.status;
-localStorage.setItem('ghkey',k);$('msg').textContent='Published. Everyone will see it in a few minutes.'}
-catch(e){if(e===401||e===403)localStorage.removeItem('ghkey');$('msg').textContent='Not published (error '+e+')'}}
-if(!EDIT&&localStorage.getItem('ghkey')){const l=document.createElement('a');l.href='?edit';l.textContent='✎ Edit';l.style.cssText='display:block;padding:12px 0;color:inherit';$('msg').after(l)}
+const API='https://api.github.com/repos/ch23074-jpg/ROUTINE-CH-13';let SHA='';
+const tok=()=>localStorage.getItem('ghkey')||sessionStorage.getItem('ghkey');
+const gh=(path,o={})=>fetch(API+path,{...o,cache:'no-store',headers:{Authorization:'Bearer '+tok(),Accept:'application/vnd.github+json'}});
+const b64=u=>{let s='';u.forEach(x=>s+=String.fromCharCode(x));return btoa(s)},un64=t=>Uint8Array.from(atob(t.replace(/\n/g,'')),c=>c.charCodeAt(0));
+async function aes(code,salt){const m=await crypto.subtle.importKey('raw',new TextEncoder().encode(code),'PBKDF2',false,['deriveKey']);
+return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},m,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function put(path,content,sha){const r=await gh('/contents/'+path,{method:'PUT',body:JSON.stringify({message:'Update '+path,content,sha})});if(!r.ok)throw r.status;return r.json()}
+async function login(){const v=(prompt('Enter the edit code (admin: paste GitHub token)')||'').trim();if(!v)return false;
+try{if(v.startsWith('github_pat_')){const r=await fetch(API,{headers:{Authorization:'Bearer '+v}});if(!r.ok||!(await r.json()).permissions?.push)throw 0;localStorage.setItem('ghkey',v)}
+else{const k=await(await fetch('key.json?t='+Date.now(),{cache:'no-store'})).json();
+const t=await crypto.subtle.decrypt({name:'AES-GCM',iv:un64(k.iv)},await aes(v,un64(k.salt)),un64(k.data));sessionStorage.setItem('ghkey',new TextDecoder().decode(t))}return true}
+catch(e){alert('Wrong code or token.');return false}}
+async function setCode(){const code=prompt('New edit code (at least 12 characters, words and numbers)')||'';
+if(code.length<12||/^\d+$/.test(code))return alert('Use at least 12 characters, not only numbers.');
+try{const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+const data=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await aes(code,salt),new TextEncoder().encode(tok())));
+const o=await gh('/contents/key.json');await put('key.json',btoa(JSON.stringify({salt:b64(salt),iv:b64(iv),data:b64(data)})),o.ok?(await o.json()).sha:undefined);
+alert('Edit code saved. It works in a few minutes.')}catch(e){alert('Not saved (error '+e+')')}}
+async function publish(){$('msg').textContent='Publishing…';
+try{const r=await put('data.json',b64(new TextEncoder().encode(JSON.stringify(S))),SHA);SHA=r.content.sha;$('msg').textContent='Published. Everyone will see it in a few minutes.'}
+catch(e){$('msg').textContent=e===409?'Someone else published first. Reopen the app, then make your change again.':'Not published (error '+e+')'}}
+async function upload(f,done){if(!f)return;if(f.type!='application/pdf'||f.size>20e6)return alert('Choose a PDF under 20 MB.');
+$('msg').textContent='Uploading PDF…';const path='files/'+Date.now()+'.pdf';
+try{await put(path,b64(new Uint8Array(await f.arrayBuffer())));done('https://ch23074-jpg.github.io/ROUTINE-CH-13/'+path);$('msg').textContent='PDF uploaded. Now tap Publish for everyone.'}
+catch(e){$('msg').textContent='Upload failed (error '+e+')'}}
 const down=(b,n)=>{const l=document.createElement('a');l.href=URL.createObjectURL(b);l.download=n;l.click();setTimeout(()=>URL.revokeObjectURL(l.href),5000)};
 $('save').hidden=false;
 $('save').onclick=()=>c.toBlob(b=>down(b,'routine.png'));
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 </script>
 <script>
+document.getElementById('edit').onclick=()=>location.href='?edit';
 document.getElementById('share').onclick=async()=>{const url='https://ch23074-jpg.github.io/ROUTINE-CH-13/',b=document.getElementById('share');
 try{if(navigator.share)await navigator.share({title:'Aluminium 13',text:'Chemistry Department – Aluminium 13 app',url});
 else{await navigator.clipboard.writeText(url);b.textContent='Link copied ✓'}}catch(e){if(e.name!=='AbortError')b.textContent=url}};
