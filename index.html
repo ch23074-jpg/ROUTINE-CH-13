@@ -71,7 +71,7 @@ ct:[R('2026-12-19',"Helen Ma'am",'Rearrangement','Done'),R('2026-12-21','Ripon S
 as:[R('2027-01-04','Hazrat Ali Sir','The questions given in writing (about 27 questions in total)'),R('2027-01-12','Liton Sir','The provided PDF and the assignments given group-wise'),R('2027-01-12','Delwar Sir','Chapter 1: Electrolytic and Non-electrolytic Solutions (A 19-page PDF has been shared in the WhatsApp group. Take ideas from it and write in your own words; do not copy it word for word.)'),R('','Ripon Sir (Environmental Chemistry)',''),R('','Ripon Sir (Green Chemistry)','')],
 n1:'If anyone has a problem with any of these dates, please contact the CR personally. After that, the schedule will be fixed and no time changes will be allowed.',
 n2:'If you have any questions about the assignments, need any clarification, or notice any incorrect information, you are requested to discuss it in the discussion group.'};
-const EDIT=new URLSearchParams(location.search).has('edit');
+let EDIT=new URLSearchParams(location.search).has('edit');
 const M=['4103 PDMAR','4104 DRIR','4106 SH','4102 MDH','',''];
 const X={cls:[M,['4103 PDMAR','4101 MAKL','4104 DRIR','4109 DHA(Stat)','',''],['','','','','4104 DRIR','4107 DPKR'],['4102 MDH','4101 MAKL','4106 SH','4105 DRIR','',''],['4101 MAKL','4105 DRIR','4106 SH','4109 DHA(Stat)','','']],notices:[],fee:[],soc:[],lib:[]};
 const DAYS=['Saturday','Sunday','Monday','Tuesday','Wednesday'],TIMES=['9:00-9:50','10:00-10:50','11:00-11:50','12:00-12:50','1:45-2:25','2:30-3:55'];
@@ -120,6 +120,10 @@ function draw(){c.width=W;c.height=4000;const h=paint();c.height=h;g.fillStyle='
 try{if(EDIT)localStorage.setItem('draft',JSON.stringify(S))}catch(e){}}
 const addBtns=()=>document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{S[b.dataset.add].push(R('','','','Upcoming'));form();draw()});
 (async()=>{try{S=await(await fetch('data.json',{cache:'no-store'})).json()}catch(e){}
+if(EDIT&&!localStorage.getItem('ghkey')){EDIT=false;const k=(prompt('Admin only. Paste your GitHub token')||'').trim();
+if(k)try{const r=await fetch('https://api.github.com/repos/ch23074-jpg/ROUTINE-CH-13',{headers:{Authorization:'Bearer '+k}});
+if(r.ok&&(await r.json()).permissions?.push){localStorage.setItem('ghkey',k);EDIT=true}}catch(e){}
+if(!EDIT)alert('View only. Editing is for the admin.')}
 if(EDIT){try{const v=JSON.parse(localStorage.getItem('draft'));if(v&&v.ct&&v.as)S=v}catch(e){}
 for(const k of ['n1','n2']){$(k).value=S[k];$(k).oninput=()=>{S[k]=$(k).value;draw()}}addBtns();form();
 const p=document.createElement('button');p.textContent='Publish for everyone';p.onclick=publish;$('msg').before(p)}
