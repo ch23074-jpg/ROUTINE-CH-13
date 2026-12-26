@@ -45,6 +45,7 @@ nav{display:flex;flex-wrap:wrap;gap:6px}nav button{width:auto;flex:1}nav .on{bac
 </main>
 <script>
 const $=i=>document.getElementById(i);
+try{localStorage.removeItem('ghkey')}catch(e){}
 const F={ct:[['d','date'],['t','Teacher'],['c','Chapter'],['s','status']],as:[['t','Teacher'],['d','date'],['c','Assignment topic']]};
 const R=(d,t,c,s)=>({d,t,c,s});
 let S={
