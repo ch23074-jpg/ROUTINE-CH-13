@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chemistry Department – Aluminium 13</title><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#1f3864">
+<meta name="claude:search" content="A class routine maker for CT and assignment schedules. Type dates, teachers and topics, then see a colour-coded one-page routine and save it as an image.">
+<style>
+:root{box-sizing:border-box;--bg:#f4f5f8;--card:#fff;--fg:#1f2937;--line:#cbd0da;color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111522;--card:#1b2132;--fg:#e8eaf0;--line:#3a4258;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111522;--card:#1b2132;--fg:#e8eaf0;--line:#3a4258;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px system-ui,sans-serif}
+main{max-width:720px;margin:auto;padding:14px}
+.r{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px;margin:8px 0;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+input,select,textarea,button{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:7px;padding:8px;min-width:0;box-sizing:border-box;width:100%}
+textarea,.w{grid-column:1/-1}
+button{cursor:pointer}#save{background:#1f3864;color:#fff;font-weight:600}
+canvas{width:100%;height:auto;border:1px solid var(--line);background:#fff}
+@media print{.e{display:none}main{padding:0;max-width:none}canvas{border:0}}
+nav{display:flex;flex-wrap:wrap;gap:6px}nav button{width:auto;flex:1}nav .on{background:#1f3864;color:#fff}.sc{overflow-x:auto}table{border-collapse:collapse}th,td{border:1px solid var(--line);padding:6px;min-width:76px}td input{width:96px}
+</style>
+<main>
+<div class="e"><h2>Chemistry Department – Aluminium 13</h2><h3>CT Routine</h3><div id="ct"></div><button data-add="ct">+ Add CT</button>
+<h3>Assignment Routine</h3><div id="as"></div><button data-add="as">+ Add assignment</button>
+<h3>Notes</h3><textarea id="n1" rows="3"></textarea><textarea id="n2" rows="3"></textarea>
+<h3>Preview</h3></div>
+<canvas id="c"></canvas>
+<p class="e"><button id="save" hidden>Save as image</button></p>
+<p class="e" id="msg"></p>
+</main>
+<script>
+const $=i=>document.getElementById(i);
+const F={ct:[['d','date'],['t','Teacher'],['c','Chapter'],['s','status']],as:[['t','Teacher'],['d','date'],['c','Assignment topic']]};
+const R=(d,t,c,s)=>({d,t,c,s});
+let S={
+ct:[R('2026-12-19',"Helen Ma'am",'Rearrangement','Done'),R('2026-12-21','Ripon Sir','Water Environment','Done'),R('2026-12-23','Delowar Sir','Bioenergetics','Done'),R('2027-01-03','Liton Sir','NMR','Upcoming'),R('2027-01-06',"Helen Ma'am",'Orbital Symmetry Controlled Reactions','Upcoming'),R('2027-01-09','Ripon Sir','','Upcoming'),R('2027-01-11','Pijush Sir','Flavonoids','Upcoming'),R('2027-01-13','Ripon Sir','','Upcoming')],
+as:[R('2027-01-04','Hazrat Ali Sir','The questions given in writing (about 27 questions in total)'),R('2027-01-12','Liton Sir','The provided PDF and the assignments given group-wise'),R('2027-01-12','Delwar Sir','Chapter 1: Electrolytic and Non-electrolytic Solutions (A 19-page PDF has been shared in the WhatsApp group. Take ideas from it and write in your own words; do not copy it word for word.)'),R('','Ripon Sir (Environmental Chemistry)',''),R('','Ripon Sir (Green Chemistry)','')],
+n1:'If anyone has a problem with any of these dates, please contact the CR personally. After that, the schedule will be fixed and no time changes will be allowed.',
+n2:'If you have any questions about the assignments, need any clarification, or notice any incorrect information, you are requested to discuss it in the discussion group.'};
+const EDIT=new URLSearchParams(location.search).has('edit');
+const M=['4103 PDMAR','4104 DRIR','4106 SH','4102 MDH','',''];
+const X={cls:[M,['4103 PDMAR','4101 MAKL','4104 DRIR','4109 DHA(Stat)','',''],['','','','','4104 DRIR','4107 DPKR'],['4102 MDH','4101 MAKL','4106 SH','4105 DRIR','',''],['4101 MAKL','4105 DRIR','4106 SH','4109 DHA(Stat)','','']],notices:[],fee:[],soc:[]};
+const DAYS=['Saturday','Sunday','Monday','Tuesday','Wednesday'],TIMES=['9:00-9:50','10:00-10:50','11:00-11:50','12:00-12:50','1:45-2:25','2:30-3:55'];
+const CC={4101:'#d8c4e8',4102:'#d0e2b8',4103:'#c2d8ee',4104:'#fcd9c4',4105:'#fce6a2',4106:'#f3cde0',4107:'#c9ece6',4109:'#dde1e8'};
+const L={notices:[['d','Date','date'],['t','Notice']],fee:[['d','Date','date'],['t','Purpose / Roll'],['a','Paid (৳)','number'],['b','Due (৳)','number']],soc:[['d','Date','date'],['t','Details'],['a','Income (৳)','number'],['b','Expense (৳)','number']]};
+const el=(n,t,p)=>{const e=document.createElement(n);if(t!=null)e.textContent=t;if(p)p.append(e);return e};
+let panels;
+function cls(){const P=panels[1];P.textContent='';el('h3','Class Routine — Room CHEM401',P);const w=el('div',null,P);w.className='sc';const t=el('table',null,w),h=el('tr',null,t);['Day',...TIMES].forEach(x=>el('th',x,h));
+S.cls.forEach((row,i)=>{const r=el('tr',null,t);el('th',DAYS[i],r);row.forEach((v,j)=>{const d=el('td',null,r),paint=x=>{d.style.background=CC[x.slice(0,4)]||'';d.style.color=CC[x.slice(0,4)]?'#111':''};paint(v);
+if(EDIT){const n=el('input',null,d);n.value=v;n.oninput=()=>{row[j]=n.value;paint(n.value);draw()}}else d.textContent=v})})}
+function list(k,i){const P=panels[i];P.textContent='';const sum=el('p',null,P),total=()=>{if(k=='notices')return;const a=S[k].reduce((s,r)=>s+(+r.a||0),0),b=S[k].reduce((s,r)=>s+(+r.b||0),0);sum.textContent=k=='fee'?`Total paid: ৳${a} · Total due: ৳${b}`:`Total income: ৳${a} · Total expense: ৳${b} · Balance: ৳${a-b}`};total();
+if(!S[k].length)el('p','Nothing added yet.',P);
+S[k].forEach((r,n)=>{const c=el('div',null,P);c.className='r';L[k].forEach(([f,label,type])=>{if(EDIT){const x=el('input',null,c);x.type=type||'text';x.placeholder=label;x.setAttribute('aria-label',label);x.value=r[f]||'';if(f=='t')x.className='w';x.oninput=()=>{r[f]=x.value;total();draw()}}else if(r[f]){const x=el('div',f=='t'?r[f]:label+': '+r[f],c);if(f=='t')x.className='w'}});
+if(EDIT){const x=el('button','✕ Delete',c);x.onclick=()=>{S[k].splice(n,1);list(k,i);draw()}}});
+if(EDIT){const x=el('button','+ Add new',P);x.onclick=()=>{S[k].push({d:'',t:'',a:'',b:''});list(k,i);draw()}}}
+function extra(){const main=document.querySelector('main'),nav=el('nav');main.prepend(nav);
+panels=['Routine','Class','Notice','Collection','Chemistry Society'].map((name,i)=>{const b=el('button',name,nav),p=el('section');$('msg').before(p);p.hidden=i>0;if(!i)b.className='on';b.onclick=()=>{panels.forEach((q,j)=>{q.hidden=j!=i;nav.children[j].className=j==i?'on':''})};return p});
+panels[0].append(document.querySelector('div.e'),$('c'),$('save').parentNode);cls();list('notices',2);list('fee',3);list('soc',4)}
+function form(){for(const k in F){$(k).textContent='';S[k].forEach((r,i)=>{const box=document.createElement('div');box.className='r';
+for(const [p,type] of F[k]){const e=document.createElement(type=='status'?'select':'input');
+if(type=='status')['Upcoming','Done'].forEach(o=>e.add(new Option(o)));else{e.type=type=='date'?'date':'text';if(type!='date')e.placeholder=type}
+e.setAttribute('aria-label',type);if(p=='c')e.className='w';e.value=r[p]||(type=='status'?'Upcoming':'');e.oninput=()=>{r[p]=e.value;draw()};box.append(e)}
+const x=document.createElement('button');x.textContent='✕ Delete';x.onclick=()=>{S[k].splice(i,1);form();draw()};box.append(x);$(k).append(box)})}}
+const c=$('c'),g=c.getContext('2d'),W=1240,col={};
+const PAL=['#f3cde0','#d0e2b8','#c2d8ee','#fce6a2','#d8c4e8','#fcd9c4','#c9ece6'];
+const font=(s,b)=>g.font=(b?'bold ':'')+s+'px Calibri,Carlito,sans-serif';
+function wrap(t,w){const out=[];for(const para of String(t).split('\n')){let l='';for(const word of para.split(' ')){const n=l?l+' '+word:word;if(l&&g.measureText(n).width>w){out.push(l);l=word}else l=n}out.push(l)}return out}
+const date=d=>d?new Date(d+'T00:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}):'Pending';
+const day=d=>d?new Date(d+'T00:00').toLocaleDateString('en-GB',{weekday:'long'}):'';
+function paint(){let y=30;
+const title=t=>{font(42,1);g.fillStyle='#1f3864';g.textAlign='center';g.fillText(t,W/2,y+40);y+=70};
+const table=(ws,rows)=>rows.forEach((r,i)=>{const cells=r.v.map((t,j)=>{font(23,!i||j==r.b);return wrap(t,ws[j]-16)});
+const h=Math.max(...cells.map(a=>a.length))*28+22;let x=30;
+cells.forEach((a,j)=>{g.fillStyle=!i?'#1f3864':r.v[j]=='Pending'?'#ffe699':r.f;g.fillRect(x,y,ws[j],h);g.strokeStyle='#222';g.strokeRect(x,y,ws[j],h);
+g.fillStyle=i?'#111':'#fff';font(23,!i||j==r.b);a.forEach((l,n)=>g.fillText(l,x+ws[j]/2,y+h/2+8+(n-(a.length-1)/2)*28));x+=ws[j]});y+=h});
+const note=(head,t)=>{if(!t.trim())return;font(23);const a=wrap(t,W-110),h=a.length*30+58;y+=20;g.fillStyle='#f2f2f2';g.fillRect(30,y,W-60,h);g.fillStyle='#b02418';g.fillRect(30,y,6,h);g.textAlign='left';font(25,1);g.fillText(head,54,y+34);g.fillStyle='#111';font(23);a.forEach((l,n)=>g.fillText(l,54,y+68+n*30));g.textAlign='center';y+=h};
+const color=t=>{const k=t.split('(')[0].trim();if(!(k in col))col[k]=PAL[Object.keys(col).length%PAL.length];return col[k]};
+const by=a=>[...a].sort((p,q)=>(p.d||'9').localeCompare(q.d||'9'));
+title('Chemistry Department – Aluminium 13');title('Upcoming CT Routine');
+table([60,240,150,190,390,150],[{v:['No.','Date','Day','Teacher','Chapter Name','Status']},...by(S.ct).map((r,i)=>({v:[i+1,date(r.d),day(r.d),r.t,r.c,r.s||'Upcoming'],b:3,f:color(r.t)}))]);
+note('Important Notice',S.n1);y+=30;
+title('Assignment Routine');
+table([80,300,560,240],[{v:['No.','Teacher Name','Assignment Topic','Submission Date']},...by(S.as).map((r,i)=>({v:[i+1,r.t,r.c||'Pending',date(r.d)],b:1,f:color(r.t)}))]);
+note('Assignment Notice',S.n2);return y+30}
+function draw(){c.width=W;c.height=4000;const h=paint();c.height=h;g.fillStyle='#fff';g.fillRect(0,0,W,h);paint();
+try{if(EDIT)localStorage.setItem('draft',JSON.stringify(S))}catch(e){}}
+const addBtns=()=>document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{S[b.dataset.add].push(R('','','','Upcoming'));form();draw()});
+(async()=>{try{S=await(await fetch('data.json',{cache:'no-store'})).json()}catch(e){}
+if(EDIT){try{const v=JSON.parse(localStorage.getItem('draft'));if(v&&v.ct&&v.as)S=v}catch(e){}
+for(const k of ['n1','n2']){$(k).value=S[k];$(k).oninput=()=>{S[k]=$(k).value;draw()}}addBtns();form();
+const p=document.createElement('button');p.textContent='Publish for everyone';p.onclick=publish;$('msg').before(p)}
+else document.querySelector('div.e').hidden=true;
+S=Object.assign(structuredClone(X),S);extra();draw()})();
+async function publish(){let k=localStorage.getItem('ghkey');
+if(!k){k=(prompt('Paste your GitHub token')||'').trim();if(!k)return}
+const u='https://api.github.com/repos/ch23074-jpg/ROUTINE-CH-13/contents/data.json',h={Authorization:'Bearer '+k,Accept:'application/vnd.github+json'};
+$('msg').textContent='Publishing…';
+try{const o=await fetch(u+'?t='+Date.now(),{headers:h,cache:'no-store'});if(!o.ok)throw o.status;
+const r=await fetch(u,{method:'PUT',headers:h,body:JSON.stringify({message:'Update routine',sha:(await o.json()).sha,content:btoa(unescape(encodeURIComponent(JSON.stringify(S))))})});if(!r.ok)throw r.status;
+localStorage.setItem('ghkey',k);$('msg').textContent='Published. Everyone will see it in a few minutes.'}
+catch(e){if(e===401||e===403)localStorage.removeItem('ghkey');$('msg').textContent='Not published (error '+e+')'}}
+if(!EDIT&&localStorage.getItem('ghkey')){const l=document.createElement('a');l.href='?edit';l.textContent='✎ Edit';l.style.cssText='display:block;padding:12px 0;color:inherit';$('msg').after(l)}
+const down=(b,n)=>{const l=document.createElement('a');l.href=URL.createObjectURL(b);l.download=n;l.click();setTimeout(()=>URL.revokeObjectURL(l.href),5000)};
+$('save').hidden=false;
+$('save').onclick=()=>c.toBlob(b=>down(b,'routine.png'));
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script>
+</html>
