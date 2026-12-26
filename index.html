@@ -106,15 +106,12 @@ for(const k of ['n1','n2']){$(k).value=S[k];$(k).oninput=()=>{S[k]=$(k).value;dr
 const p=document.createElement('button');p.textContent='Publish for everyone';p.onclick=publish;$('msg').before(p)}
 else document.querySelector('div.e').hidden=true;
 S=Object.assign(structuredClone(X),S);extra();draw()})();
-async function publish(){let k=localStorage.getItem('ghkey');
-if(!k){k=(prompt('Paste your GitHub token')||'').trim();if(!k)return}
-const u='https://api.github.com/repos/ch23074-jpg/ROUTINE-CH-13/contents/data.json',h={Authorization:'Bearer '+k,Accept:'application/vnd.github+json'};
-$('msg').textContent='Publishing…';
-try{const o=await fetch(u+'?t='+Date.now(),{headers:h,cache:'no-store'});if(!o.ok)throw o.status;
-const r=await fetch(u,{method:'PUT',headers:h,body:JSON.stringify({message:'Update routine',sha:(await o.json()).sha,content:btoa(unescape(encodeURIComponent(JSON.stringify(S))))})});if(!r.ok)throw r.status;
-localStorage.setItem('ghkey',k);$('msg').textContent='Published. Everyone will see it in a few minutes.'}
-catch(e){if(e===401||e===403)localStorage.removeItem('ghkey');$('msg').textContent='Not published (error '+e+')'}}
-if(!EDIT&&localStorage.getItem('ghkey')){const l=document.createElement('a');l.href='?edit';l.textContent='✎ Edit';l.style.cssText='display:block;padding:12px 0;color:inherit';$('msg').after(l)}
+function publish(){
+const blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json;charset=utf-8'});
+down(blob,'data.json');
+$('msg').textContent='data.json downloaded. Replace the repository data.json file with this file on GitHub to publish. This app does not store GitHub access tokens.';
+}
+if(!EDIT){const l=document.createElement('a');l.href='?edit';l.textContent='✎ Edit';l.style.cssText='display:block;padding:12px 0;color:inherit';$('msg').after(l)}
 const down=(b,n)=>{const l=document.createElement('a');l.href=URL.createObjectURL(b);l.download=n;l.click();setTimeout(()=>URL.revokeObjectURL(l.href),5000)};
 $('save').hidden=false;
 $('save').onclick=()=>c.toBlob(b=>down(b,'routine.png'));
