@@ -67,9 +67,18 @@ const addBtns=()=>document.querySelectorAll('[data-add]').forEach(b=>b.onclick=(
 (async()=>{try{S=await(await fetch('data.json',{cache:'no-store'})).json()}catch(e){}
 if(EDIT){try{const v=JSON.parse(localStorage.getItem('draft'));if(v&&v.ct&&v.as)S=v}catch(e){}
 for(const k of ['n1','n2']){$(k).value=S[k];$(k).oninput=()=>{S[k]=$(k).value;draw()}}addBtns();form();
-const p=document.createElement('button');p.textContent='data.json নামান (প্রকাশের জন্য)';p.onclick=()=>down(new Blob([JSON.stringify(S)],{type:'application/json'}),'data.json');$('msg').before(p)}
+const p=document.createElement('button');p.textContent='সবার জন্য প্রকাশ করুন';p.onclick=publish;$('msg').before(p)}
 else document.querySelector('div.e').hidden=true;
 draw()})();
+async function publish(){let k=localStorage.getItem('ghkey');
+if(!k){k=(prompt('আপনার GitHub টোকেন পেস্ট করুন')||'').trim();if(!k)return}
+const u='https://api.github.com/repos/ch23074-jpg/ROUTINE-CH-13/contents/data.json',h={Authorization:'Bearer '+k,Accept:'application/vnd.github+json'};
+$('msg').textContent='প্রকাশ হচ্ছে…';
+try{const o=await fetch(u+'?t='+Date.now(),{headers:h,cache:'no-store'});if(!o.ok)throw o.status;
+const r=await fetch(u,{method:'PUT',headers:h,body:JSON.stringify({message:'Update routine',sha:(await o.json()).sha,content:btoa(unescape(encodeURIComponent(JSON.stringify(S))))})});if(!r.ok)throw r.status;
+localStorage.setItem('ghkey',k);$('msg').textContent='প্রকাশ হয়েছে। কয়েক মিনিটে সবাই দেখবে।'}
+catch(e){if(e===401||e===403)localStorage.removeItem('ghkey');$('msg').textContent='প্রকাশ হয়নি (ত্রুটি '+e+')'}}
+if(!EDIT&&localStorage.getItem('ghkey')){const l=document.createElement('a');l.href='?edit';l.textContent='✎ রুটিন এডিট করুন';l.style.cssText='display:block;padding:12px 0;color:inherit';$('msg').after(l)}
 const down=(b,n)=>{const l=document.createElement('a');l.href=URL.createObjectURL(b);l.download=n;l.click();setTimeout(()=>URL.revokeObjectURL(l.href),5000)};
 $('save').hidden=false;
 $('save').onclick=()=>c.toBlob(b=>down(b,'routine.png'));
