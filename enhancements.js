@@ -4,7 +4,7 @@ const make=(tag,attrs,parent,text)=>{const e=document.createElement(tag);Object.
 const download=(blob,name)=>{const u=URL.createObjectURL(blob),a=make('a',{href:u,download:name});a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000)};
 const safeName='aluminium13-backup-'+new Date().toISOString().slice(0,10)+'.json';
 async function boot(){
-const main=$('main'),nav=$('nav');if(!main||!nav)return;
+const main=$('main'),nav=$('nav');if(!main)return;for(let i=0;!nav&&i<80;i++){await new Promise(r=>setTimeout(r,150));}if(!nav)return;
 const first=main.querySelector('h2')||main.firstElementChild;
 const tools=make('div',{id:'al13-tools','aria-label':'App tools'},main);
 const dashboard=make('section',{id:'al13-dashboard','aria-label':'Routine overview'},main);
@@ -32,7 +32,7 @@ window.addEventListener('appinstalled',()=>{installBtn.hidden=true;message.textC
 const filter=()=>{const q=search.value.trim().toLocaleLowerCase();['#ct .r','#as .r'].forEach(sel=>document.querySelectorAll(sel).forEach(row=>{row.hidden=!!q&&!row.textContent.toLocaleLowerCase().includes(q)}))};
 search.addEventListener('input',filter);
 const observe=new MutationObserver(filter);['#ct','#as'].forEach(sel=>{const e=$(sel);if(e)observe.observe(e,{childList:true,subtree:true})});
-if(first&&first.parentNode===main)main.insertBefore(tools,first.nextSibling);
+main.insertBefore(tools,nav.nextSibling);main.insertBefore(dashboard,tools.nextSibling);main.insertBefore(searchWrap,dashboard.nextSibling);main.insertBefore(message,searchWrap.nextSibling);
 message.textContent='Search routines · Switch theme · Backup or restore your data · Install this app.';
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
