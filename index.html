@@ -114,9 +114,9 @@ let panels;
 function cls(){const P=panels[1];P.textContent='';el('h3','Class Routine — Room CHEM401',P);const w=el('div',null,P);w.className='sc';const t=el('table',null,w),h=el('tr',null,t);['Day',...TIMES].forEach(x=>el('th',x,h));
 S.cls.forEach((row,i)=>{const r=el('tr',null,t);el('th',DAYS[i],r);row.forEach((v,j)=>{const d=el('td',null,r),paint=x=>{d.style.background=CC[x.slice(0,4)]||'';d.style.color=CC[x.slice(0,4)]?'#111':''};paint(v);
 if(EDIT){const n=el('input',null,d);n.value=v;n.oninput=()=>{row[j]=n.value;paint(n.value);draw()}}else d.textContent=v})})}
-const COURSES=['Applications of Spectroscopic Methods in Chemical Analysis','Biophysical Chemistry','Electrode Process and Statistical Thermodynamics','Environmental Chemistry','Green Chemistry','Theoretical Organic Chemistry','Chemistry of Natural Products','Identification of Organic Compounds (Laboratory)','Others'],opened=new Set();
+const COURSES=['Applications of Spectroscopic Methods in Chemical Analysis','Biophysical Chemistry','Electrode Process and Statistical Thermodynamics','Environmental Chemistry','Green Chemistry','Theoretical Organic Chemistry','Chemistry of Natural Products','Identification of Organic Compounds (Laboratory)','Chemistry Research Methodology','Others'],opened=new Set();
 function courses(){const P=panels[5];P.textContent='';COURSES.forEach((name,n)=>{
-const mine=S.lib.filter(r=>n<8?r.c===name:!COURSES.slice(0,8).includes(r.c)),d=el('details',null,P);d.className='course';d.open=opened.has(n);d.ontoggle=()=>{d.open?opened.add(n):opened.delete(n)};
+const mine=S.lib.filter(r=>n<9?r.c===name:!COURSES.slice(0,9).includes(r.c)),d=el('details',null,P);d.className='course';d.open=opened.has(n);d.ontoggle=()=>{d.open?opened.add(n):opened.delete(n)};
 el('summary',`${n+1}. ${name} (${mine.length})`,d);
 if(!mine.length)el('p','Nothing added yet.',d);
 mine.forEach(r=>{const c=el('div',null,d);c.className='r';
