@@ -157,18 +157,49 @@ if(gd){const dl=el('a','⬇ Save for offline',c);dl.href='https://drive.google.c
 else if(r.u.startsWith('https://ch23074-jpg.github.io/')){const dl=el('a','⬇ Save for offline',c);dl.href=r.u;dl.download=(r.t||'note').replace(/[\\/:*?"<>|]/g,'-')+'.pdf';dl.className='w pdf'}}});
 if(EDIT){const l=el('label','Upload a PDF: ',d),f=el('input',null,l);f.type='file';f.accept='application/pdf';f.onchange=()=>upload(f.files[0],u=>{S.lib.push({c:name,t:f.files[0].name.replace(/\.pdf$/i,''),u});courses();draw()});
 const b=el('button','+ Add a link',d);b.onclick=()=>{S.lib.push({c:name,t:'',u:''});courses();draw()}}})}
-let older=[];
-if(SEM==2)fetch('data.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{older=j.pay||[];oldTick=j.tick||{}}).catch(()=>{});
-const clean=v=>String(v||'').replace(/[\s-]/g,'').toUpperCase();
-const SHEET=[["CH23003","Md Nazmul Islam","567"],["CH23005","Mst. Maksoda",""],["CH23007","Al Shadid Khan Shuvo",""],["CH23008","Sanim Hosain","6"],["CH23011","Sreebas Bormon","7"],["CH23012","Mst. Tasmia Tabassum","7"],["CH23013","Nafisa Tahsin","67"],["CH23014","Nione Das",""],["CH23015","Tanni Sarker",""],["CH23020","Shishir Das",""],["CH23021","Mst. Ritu Khatun",""],["CH23022","Ankur Paul","67"],["CH23025","Mehbuba Khan","67"],["CH23026","Md Shohel Rana",""],["CH23027","Md. Naimul Hasan Siam",""],["CH23028","Kakoli Rani Ray","67"],["CH23033","Fuhad Ahmed","67"],["CH23035","Sadia Nusrat","12345"],["CH23039","Tanvir Ahmmed","5678"],["CH23040","Sagar Mia",""],["CH23041","Md. Nahidur Rahman","67"],["CH23042","Md. Razon Ahmed","67"],["CH23043","Mahibur Rahman Mahi","234567"],["CH23044","Samia Sultana","67"],["CH23045","Abdullah Miah","567"],["CH23047","Md. Jibon Ali",""],["CH23048","Nazia Islam Meem","567"],["CH23049","Anindita Shaha Upoma","6"],["CH23051","Md. Israque Abid Nur","67"],["CH23052","Khalid Ferdous","5"],["CH23053","Munayem Bhuiyan Pavel",""],["CH23059","Md. Zahidul Islam",""],["CH23062","Mst. Fatema Akter Era","67"],["CH23063","Nusrat Jahan Urmi","67"],["CH23068","Mst. Shamsun Nahar Suma","567"],["CH23072","Sonia Akter","67"],["CH23073","Asrim Islam Hamim","67"],["CH23074","Md. Al-Amin",""],["CH22005","Shahed Bin Sultan","12345"],["CH22026","Tonoy Saha","67"],["CH22030","M.S. Alam Khan Srabon","567"],["CH22047","Sadia Sultana","7"],["CH22048","Mehedi Hasan","567"],["CH22057","Tajnuba Alam Saba","567"]];
-const admin=()=>EDIT&&!!localStorage.getItem('ghkey');let oldTick={};
-const ticks=(sid,base)=>(S.tick||{})[sid]??oldTick[sid]??base;
-function sheetPdf(){const L=['1-1','1-2','2-1','2-2','3-1','3-2','4-1','4-2'],rows=SHEET.map(r=>[...r]),all=[...older,...S.pay];
-[...Object.keys(oldTick),...Object.keys(S.tick||{}),...all.map(r=>clean(r.id))].forEach(id=>{if(!rows.some(r=>r[0]===id))rows.push([id,'',''])});
-const c=document.createElement('canvas');c.width=1754;c.height=1240;const g=c.getContext('2d'),W=[60,170,520,...Array(8).fill(112)],h=Math.min(23,1090/(rows.length+1));
+const admin=()=>EDIT&&!!localStorage.getItem('ghkey'),SEMS=['1-1','1-2','2-1','2-2','3-1','3-2','4-1','4-2'];
+let V=null,vsha;const PAID={"CH23003":"567","CH23005":"","CH23007":"","CH23008":"6","CH23011":"7","CH23012":"7","CH23013":"67","CH23014":"","CH23015":"","CH23020":"","CH23021":"","CH23022":"67","CH23025":"67","CH23026":"","CH23027":"","CH23028":"67","CH23033":"67","CH23035":"12345","CH23039":"5678","CH23040":"","CH23041":"67","CH23042":"67","CH23043":"234567","CH23044":"67","CH23045":"567","CH23047":"","CH23048":"567","CH23049":"6","CH23051":"67","CH23052":"5","CH23053":"","CH23059":"","CH23062":"67","CH23063":"67","CH23068":"567","CH23072":"67","CH23073":"67","CH23074":"","CH22005":"12345","CH22026":"67","CH22030":"567","CH22047":"7","CH22048":"567","CH22057":"567"};
+const enc=async(o,pw)=>{const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+const d=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await aes(pw,salt),new TextEncoder().encode(JSON.stringify(o))));return JSON.stringify({salt:b64(salt),iv:b64(iv),data:b64(d)})};
+const dec=async(t,pw)=>{const k=JSON.parse(t);return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:un64(k.iv)},await aes(pw,un64(k.salt)),un64(k.data))))};
+async function save(){const pw=sessionStorage.getItem('vpw');const r=await put('private.enc',btoa(await enc(V,pw)),vsha);vsha=r.content.sha;
+const o=await gh('/contents/paid.json');await put('paid.json',btoa(JSON.stringify(Object.fromEntries(V.rows.map(x=>[x[0],x[2]])))),o.ok?(await o.json()).sha:undefined)}
+function payBox(P){const box=el('div',null,P);box.className='rs';const hd=el('div',null,box);hd.className='rsh';el('b','🧪 Rasayan Sangsad',hd);el('span','Chemistry Association · Fund Collection',hd);
+el('h3','Check your payment',box);const mq=el('input',null,box);mq.placeholder='Your student ID';const mb=el('button','🔍 Search',box),mine=el('div',null,box);
+mb.onclick=async()=>{mine.textContent='';const id=mq.value.replace(/[\s-]/g,'').toUpperCase();let me='';try{me=localStorage.getItem('sid')||''}catch(e){}
+if(!id||id!==me)return el('p','You can only check your own ID'+(me?' ('+me+')':'')+'.',mine);
+let all=PAID;try{const r=await fetch('paid.json',{cache:'no-store'});if(r.ok)all=await r.json()}catch(e){}
+if(all[id]===undefined)return el('p','No record found. Please contact the CR.',mine);
+const c=el('div',null,mine);c.className='pc';el('b',id,c);const g=el('div',null,c);g.className='pg';SEMS.forEach((m,n)=>{const ok=all[id].includes(String(n+1));el('span',`${m} ${ok?'✅':'—'}`,g).className=ok?'yes':''})};
+const note=el('div','ℹ️ This list includes only those students who have paid to CR Md. Al-Amin and CR Fatema Akter Era.',box);note.className='rsn';
+if(!admin())return;const area=el('div',null,box),msg=el('p',null,box);
+const show=()=>{area.textContent='';if(!V){const open=el('button','🔓 Open private records',area);open.onclick=unlock;
+const l=el('label','First time only: choose sangsad-private.json ',area),f=el('input',null,l);f.type='file';f.onchange=()=>start(f.files[0]);return}
+const q=el('input',null,area);q.placeholder='Student ID or name';const out=el('div',null,area);
+const find=()=>{out.textContent='';const t=q.value.trim().toLowerCase(),id=q.value.replace(/[\s-]/g,'').toUpperCase();if(t.length<3)return;
+const hits=V.rows.filter(r=>r[0]===id||r[1].toLowerCase().includes(t));
+if(!hits.length&&/^CH\d{5}$/.test(id)){const a=el('button','+ Add '+id,out);a.onclick=()=>{V.rows.push([id,'','']);find()}}
+hits.forEach(r=>{const c=el('div',null,out);c.className='pc';el('b',`${r[1]} · ${r[0]}`,c);const g=el('div',null,c);g.className='pg';
+SEMS.forEach((m,n)=>{const d=String(n+1),ok=r[2].includes(d),ch=el('span',`${m} ${ok?'✅':'—'}`,g);ch.className=ok?'yes':'';
+ch.onclick=async()=>{if(!confirm(`${r[0]}: mark ${m} as ${ok?'NOT paid':'paid'}?`))return;const old=r[2];r[2]=ok?old.replace(d,''):old+d;msg.textContent='Saving…';
+try{await save();msg.textContent='Saved.'}catch(e){r[2]=old;msg.textContent='Not saved (error '+e+')'}find()}})})};
+q.oninput=find;const p=el('button','⬇ Updated list (PDF)',area);p.onclick=sheetPdf;
+const s=el('button','📄 Signed sheet (scan)',area);s.onclick=()=>down(new Blob([un64(V.scan)],{type:'application/pdf'}),'sangsad.pdf');
+const l=el('label','Replace the scanned PDF: ',area),f=el('input',null,l);f.type='file';f.accept='application/pdf';
+f.onchange=async()=>{const x=f.files[0];if(!x||x.size>600000)return alert('Choose a PDF under 600 KB.');const old=V.scan;V.scan=b64(new Uint8Array(await x.arrayBuffer()));try{await save();msg.textContent='Scan replaced.'}catch(e){V.scan=old;msg.textContent='Not saved (error '+e+')'}}};
+async function unlock(){const pw=sessionStorage.getItem('vpw')||prompt('Records password')||'';if(!pw)return;msg.textContent='Opening…';
+try{const r=await gh('/contents/private.enc');if(!r.ok)throw 0;const j=await r.json();V=await dec(atob(j.content.replace(/\n/g,'')),pw);vsha=j.sha;sessionStorage.setItem('vpw',pw);msg.textContent='';show()}
+catch(e){sessionStorage.removeItem('vpw');msg.textContent='Could not open. Check the password, or choose the file the first time.'}}
+async function start(file){if(!file)return;const pw=prompt('Create a records password (at least 12 characters). Do not forget it.')||'';if(pw.length<12)return alert('At least 12 characters.');
+if(prompt('Type it again')!==pw)return alert('The passwords differ.');
+try{const d=JSON.parse(await file.text());if(!d.rows)throw 'wrong file';const o=await gh('/contents/private.enc');if(o.ok){if(!confirm('Replace the records already saved?'))return;vsha=(await o.json()).sha}
+V=d;sessionStorage.setItem('vpw',pw);msg.textContent='Saving…';await save();S.pay=[];S.tick={};draw();msg.textContent='Saved privately. Now tap Publish for everyone once.';show()}
+catch(e){V=null;msg.textContent='Not saved (error '+e+')'}}
+show()}
+function sheetPdf(){const rows=V.rows,c=document.createElement('canvas');c.width=1754;c.height=1240;const g=c.getContext('2d'),W=[60,170,520,...Array(8).fill(112)],h=Math.min(23,1090/(rows.length+1));
 g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.fillStyle='#000';g.textAlign='center';g.font='bold 28px sans-serif';g.fillText('Rasayan Sangsad (Chemistry Association) Fund Collection',877,38);
 g.font='18px sans-serif';g.fillText('Updated '+new Date().toLocaleDateString('en-GB')+' · Only those who paid to CR Md. Al-Amin and CR Fatema Akter Era',877,66);
-[['SL','Student ID','Name',...L],...rows.map((r,i)=>[i+1,r[0],r[1],...L.map((m,n)=>ticks(r[0],r[2]).includes(String(n+1))||all.some(p=>clean(p.id)===r[0]&&p.m.trim()===m)?'✓':'')])].forEach((r,i)=>{let x=45;const y=85+i*h;
+[['SL','Student ID','Name',...SEMS],...rows.map((r,i)=>[i+1,r[0],r[1],...SEMS.map((m,n)=>r[2].includes(String(n+1))?'✓':'')])].forEach((r,i)=>{let x=45;const y=85+i*h;
 g.font=(i?'':'bold ')+Math.floor(h*.72)+'px sans-serif';r.forEach((t,j)=>{g.strokeRect(x,y,W[j],h);g.fillText(t,x+W[j]/2,y+h*.75,W[j]-6);x+=W[j]})});
 const jpg=Uint8Array.from(atob(c.toDataURL('image/jpeg',.92).split(',')[1]),x=>x.charCodeAt(0)),enc=new TextEncoder(),parts=[],off=[];let len=0;
 const add=v=>{const b=typeof v==='string'?enc.encode(v):v;parts.push(b);len+=b.length},obj=(n,...v)=>{off[n]=len;add(n+' 0 obj\n');v.forEach(add);add('\nendobj\n')},draw='q 842 0 0 595 0 0 cm /I Do Q';
@@ -176,29 +207,6 @@ add('%PDF-1.4\n');obj(1,'<</Type/Catalog/Pages 2 0 R>>');obj(2,'<</Type/Pages/Ki
 obj(4,`<</Type/XObject/Subtype/Image/Width 1754/Height 1240/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${jpg.length}>>\nstream\n`,jpg,'\nendstream');obj(5,`<</Length ${draw.length}>>\nstream\n${draw}\nendstream`);
 const x=len;add('xref\n0 6\n0000000000 65535 f \n'+[1,2,3,4,5].map(n=>String(off[n]).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`);
 down(new Blob(parts,{type:'application/pdf'}),'rasayan-sangsad-updated.pdf')}
-function payBox(P){const box=el('div',null,P);box.className='rs';const hd=el('div',null,box);hd.className='rsh';el('b','🧪 Rasayan Sangsad',hd);el('span','Chemistry Association · Fund Collection',hd);el('h3','Check your payment',box);
-const q=el('input',null,box);q.placeholder='Student ID or name';const b=el('button','🔍 Search',box),out=el('div',null,box);
-const SEMS=['1-1','1-2','2-1','2-2','3-1','3-2','4-1','4-2'];
-const find=()=>{out.textContent='';const raw=q.value.trim().toLowerCase(),id=clean(q.value);if(raw.length<3)return el('p','Type a student ID or at least 3 letters of a name.',out);
-const all=[...older,...S.pay],hits=SHEET.filter(r=>r[0]===id||r[1].toLowerCase().includes(raw));
-if(!hits.length&&(all.some(r=>clean(r.id)===id)||(admin()&&/^CH\d{5}$/.test(id))))hits.push([id,'','']);
-if(!hits.length)return el('p','Not found in the payment sheet: '+q.value,out);
-hits.forEach(([sid,name,paid])=>{const c=el('div',null,out);c.className='pc';el('b',name?`${name} · ${sid}`:sid,c);const g=el('div',null,c);g.className='pg';const more=all.filter(r=>clean(r.id)===sid);
-SEMS.forEach((m,n)=>{const d=String(n+1),ok=ticks(sid,paid).includes(d)||more.some(r=>r.m.trim()===m),ch=el('span',`${m} ${ok?'✅':'—'}`,g);ch.className=ok?'yes':'';
-if(admin()&&SEM==1)ch.onclick=()=>{if(!confirm(`${sid}: mark ${m} as ${ok?'NOT paid':'paid'}?`))return;const cur=ticks(sid,paid).replace(d,'');(S.tick=S.tick||{})[sid]=ok?cur:cur+d;if(ok)S.pay=S.pay.filter(r=>!(clean(r.id)===sid&&r.m.trim()===m));draw();find()}});
-if(admin()&&SEM==1)el('small','Tap a semester to change it, then Publish for everyone.',c);more.filter(r=>!SEMS.includes(r.m.trim())).forEach(r=>el('div',`✅ ${r.m}${r.a?' — ৳'+r.a:''}${r.d?' ('+r.d+')':''}`,c))})};
-b.onclick=find;q.onkeydown=e=>{if(e.key==='Enter')find()};
-const note=el('div','ℹ️ This list includes only those students who have paid to CR Md. Al-Amin and CR Fatema Akter Era.',box);note.className='rsn';
-el('h3','Cross-check',box);const sc=el('a','📄 View signed sheet (scan)',box);sc.href=S.sheet||'sangsad.pdf';sc.target='_blank';sc.rel='noopener';sc.className='pdf';
-const up=el('button','⬇ Download updated list (PDF)',box);up.onclick=sheetPdf;
-if(admin()){const l=el('label','Replace the scanned PDF: ',box),f=el('input',null,l);f.type='file';f.accept='application/pdf';f.onchange=()=>upload(f.files[0],u=>{S.sheet=u;draw();list('soc',4)});
-el('h3','Add payments',box);el('p','One per line: ID | Month or Semester | Amount | Date',box);
-const t=el('textarea',null,box);t.rows=5;t.placeholder='CH23000 | 4-2 | 50 | 5/1/2027';
-const add=el('button','+ Add to list',box),info=el('p',`Saved records: ${S.pay.length}`,box);
-add.onclick=()=>{const bad=[];let n=0;t.value.split('\n').filter(l=>l.trim()).forEach(l=>{const [id,m,a,d]=l.split('|').map(x=>x.trim());if(!id||!m)return bad.push(l);S.pay.push({id:clean(id),m,a:+a||0,d:d||''});n++});
-t.value=bad.join('\n');info.textContent=`Added ${n}. Saved records: ${S.pay.length}.${bad.length?' Lines left in the box were not understood.':' Now tap Publish for everyone.'}`;draw()};
-const del=el('button','Delete records of the ID in the search box',box);del.onclick=()=>{const id=clean(q.value),c=S.pay.filter(r=>clean(r.id)===id).length;if(c&&confirm(`Delete ${c} record(s) of ${id}?`)){S.pay=S.pay.filter(r=>clean(r.id)!==id);draw();find()}}}
-el('h3','Association income and expense',box)}
 function list(k,i){if(k=='lib'&&SEM==1)return courses();const E=k=='soc'?admin():EDIT,P=panels[i];P.textContent='';if(k=='soc')payBox(P);const sum=el('p',null,P),total=()=>{if(k=='notices'||k=='lib'||k=='gal')return;const a=S[k].reduce((s,r)=>s+(+r.a||0),0),b=S[k].reduce((s,r)=>s+(+r.b||0),0);sum.textContent=k=='fee'?`Total paid: ৳${a} · Total due: ৳${b}`:`Total income: ৳${a} · Total expense: ৳${b} · Balance: ৳${a-b}`};total();
 if(!S[k].length)el('p','Nothing added yet.',P);
 S[k].forEach((r,n)=>{const c=el('div',null,P);c.className='r';L[k].forEach(([f,label,type])=>{if(E){const x=el('input',null,c);x.type=type||'text';x.placeholder=label;x.setAttribute('aria-label',label);x.value=r[f]||'';if(f=='t')x.className='w';x.oninput=()=>{r[f]=x.value;total();draw()}}else if(f=='u'&&k=='gal'){const u=r.u||'';if(!/^https:\/\//.test(u))return;
