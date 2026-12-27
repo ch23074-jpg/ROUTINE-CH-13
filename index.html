@@ -67,15 +67,23 @@ summary{padding:10px 0;opacity:.7;cursor:pointer}
 #gate>div{width:100%;max-width:340px}#gate img{width:110px;height:110px;border-radius:50%}#gate input{margin:6px 0 10px;text-align:center}#gate button{background:#2563eb;color:#fff;border:0;padding:12px}
 .course{background:var(--card);border:1px solid var(--line);border-left:5px solid #2563eb;border-radius:12px;padding:0 12px;margin:8px 0}.course[open]{padding-bottom:12px}.course summary{opacity:1;font-weight:700;padding:14px 0}
 #tg{position:fixed;right:16px;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:20;width:60px;height:60px;border-radius:50%;background:#229ed9;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.35)}main{padding-bottom:165px}
+#gate[hidden]{display:none}#gate input{display:block}#who{margin-top:14px;padding:12px}
 </style>
 <div id="gate" class="e"><div><img src="icon-192.png" alt=""><h2>Aluminium 13</h2><p>Student Login</p>
-<input id="sid" placeholder="Student ID (e.g. CH23000)" autocapitalize="characters" autocomplete="username"><button id="go">Log in</button><p id="gerr"></p></div></div>
+<input id="sname" placeholder="Your name" autocomplete="name"><input id="sid" placeholder="Student ID (e.g. CH23000)" autocapitalize="characters" autocomplete="username"><button id="go">Log in</button><p id="gerr"></p><small>Your name and ID are visible to the admin.</small></div></div>
 <script>
-(()=>{const ok=v=>/^(CH2[23]\d{3}|CH21037)$/.test(v),g=document.getElementById('gate'),i=document.getElementById('sid');
-let saved='';try{saved=localStorage.getItem('sid')||''}catch(e){}
-if(ok(saved)){g.remove();return}
-const login=()=>{const v=i.value.replace(/[\s-]/g,'').toUpperCase();if(!ok(v)){document.getElementById('gerr').textContent='This ID is not approved.';return}try{localStorage.setItem('sid',v)}catch(e){}g.remove()};
-document.getElementById('go').onclick=login;i.onkeydown=e=>{if(e.key==='Enter')login()}})();
+const LOG='https://script.google.com/macros/s/AKfycbx4EEnjHJgBchjW8pYetJjEOsONU_QuNMR0bbQBg0po6kz-xSuoQ3iMufssMcRftkQ/exec';
+const call=async o=>(await fetch(LOG,{method:'POST',body:JSON.stringify(o)})).json();
+(()=>{const ok=v=>/^(CH2[23]\d{3}|CH21037)$/.test(v),g=document.getElementById('gate'),i=document.getElementById('sid'),n=document.getElementById('sname'),err=document.getElementById('gerr');
+const get=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},set=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+let dev=get('dev');if(!dev){dev='d-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);set('dev',dev)}
+const out=()=>{g.hidden=false;err.textContent='You have been removed by the admin.'};
+const send=async(name,id)=>{try{const r=await call({action:'login',name,id,dev});if(!r.ok)return;set('blk',r.blocked?'1':'');if(r.blocked)out();else g.hidden=true}catch(e){}};
+const id=get('sid'),name=get('sname');
+if(ok(id)&&name){g.hidden=true;i.value=id;n.value=name;if(get('blk'))out();send(name,id)}else{i.value=id}
+document.getElementById('go').onclick=()=>{const v=i.value.replace(/[\s-]/g,'').toUpperCase(),m=n.value.trim();
+if(!m){err.textContent='Enter your name.';return}if(!ok(v)){err.textContent='This ID is not approved.';return}
+set('sid',v);set('sname',m);if(!get('blk'))g.hidden=true;send(m,v)}})();
 </script>
 <main>
 <header><img src="icon-192.png" alt="Aluminium 13 logo"><div><b>Aluminium 13</b><span>Chemistry Department</span></div></header>
@@ -90,6 +98,7 @@ document.getElementById('go').onclick=login;i.onkeydown=e=>{if(e.key==='Enter')l
 <p class="e"><button id="save" hidden>Save as image</button></p>
 <p class="e" id="msg"></p>
 <button id="edit" class="e">✎ Edit</button>
+<button id="who" class="e" hidden>👥 Logged-in students</button><div id="wholist" class="e"></div>
 <button id="share" class="e">📤 Share app</button>
 </main>
 <a id="tg" class="e" href="https://t.me/+2JGu6TCb6IgwYjhl" target="_blank" rel="noopener" aria-label="Telegram group"><svg viewBox="0 0 24 24" width="32" height="32"><path fill="#fff" d="M21.5 3.5L2.8 10.8c-.9.4-.9 1.200.1 1.500l4.7 1.5 1.8 5.600c.2.7.7.8 1.200.3l2.700-2.500 4.800 3.500c.8.5 1.500.2 1.700-.8l3-15c.3-1.200-.5-1.800-1.300-1.400zM9 13.500l9-5.700-7.3 7-.3 3z"/></svg></a>
@@ -225,5 +234,14 @@ document.getElementById('edit').onclick=()=>location.href='?edit&sem='+(new URLS
 document.getElementById('share').onclick=async()=>{const url='https://ch23074-jpg.github.io/ROUTINE-CH-13/',b=document.getElementById('share');
 try{if(navigator.share)await navigator.share({title:'Aluminium 13',text:'Chemistry Department – Aluminium 13 app',url});
 else{await navigator.clipboard.writeText(url);b.textContent='Link copied ✓'}}catch(e){if(e.name!=='AbortError')b.textContent=url}};
+</script>
+<script>
+(()=>{const b=document.getElementById('who'),box=document.getElementById('wholist'),key=()=>localStorage.getItem('ghkey');
+if(!key())return;b.hidden=false;
+const load=async(extra)=>{box.textContent='Loading…';try{const r=await call({action:'list',token:key(),...extra});if(!r.ok)throw 0;box.textContent='';
+const h=document.createElement('p');h.textContent='Total: '+r.list.length;box.append(h);
+r.list.sort((x,y)=>y.last.localeCompare(x.last)).forEach(u=>{const c=document.createElement('div');c.className='r';const t=document.createElement('div');t.className='w';t.textContent=`${u.name||'(no name)'} · ${u.id} · ${new Date(u.last).toLocaleString('en-GB')}${u.blocked?' · REMOVED':''}`;
+const x=document.createElement('button');x.className='w';x.textContent=u.blocked?'Allow again':'Remove';x.onclick=()=>{if(confirm((u.blocked?'Allow ':'Remove ')+u.id+'?'))load({action:u.blocked?'unblock':'block',id:u.id})};c.append(t,x);box.append(c)})}catch(e){box.textContent='Could not load the list.'}};
+b.onclick=()=>load()})();
 </script>
 </html>
