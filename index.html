@@ -78,6 +78,7 @@ summary{padding:10px 0;opacity:.7;cursor:pointer}
 #wel img{width:min(70vw,280px);border-radius:50%;animation:pop 1.4s cubic-bezier(.2,1.4,.4,1) both,glow 2s 1.4s infinite alternate}
 #wel h1{animation:up .8s 1s both}#wel p{font-size:22px;color:#fde047;animation:up .8s 1.8s both}#wel small{position:absolute;bottom:30px;opacity:.6}
 @keyframes pop{from{transform:scale(0) rotate(-360deg);opacity:0}}@keyframes glow{to{box-shadow:0 0 45px #3b82f6}}@keyframes up{from{transform:translateY(40px);opacity:0}}
+#logout{margin-top:14px;padding:12px;color:#dc2626;border-color:#dc2626}
 </style>
 <div id="gate" class="e"><div><img src="icon-192.png" alt=""><h2>Aluminium 13</h2><p>Student Login</p>
 <input id="sname" placeholder="Your name" autocomplete="name"><input id="sid" placeholder="Student ID (e.g. CH23000)" autocapitalize="characters" autocomplete="username"><button id="go">Log in</button><p id="gerr"></p></div></div>
@@ -109,6 +110,7 @@ set('sid',v);set('sname',m);if(!get('blk'))welcome();if(!get('blk'))g.hidden=tru
 <p class="e"><button id="save" hidden>Save as image</button></p>
 <p class="e" id="msg"></p>
 <button id="edit" class="e">✎ Edit</button>
+<button id="logout" class="e">🚪 Log out</button>
 <button id="share" class="e">📤 Share app</button>
 </main>
 <a id="wa" class="e" href="https://chat.whatsapp.com/EqWb1Hrr2pY59qNJmU6U2L?s=cl&amp;p=a&amp;iam=2" target="_blank" rel="noopener" aria-label="WhatsApp group"><svg viewBox="0 0 24 24" width="34" height="34"><path fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round" d="M12 3a9 9 0 00-7.800 13.500L3 21l4.600-1.200A9 9 0 1012 3z"/><path fill="#fff" d="M8.500 7.500c.4-.2.9-.2 1.100.3l.8 1.900-.8 1c.8 1.600 2 2.800 3.700 3.600l.9-1 1.900.9c.1 1.400-1 2.300-2.200 2.200-3.400-.4-6.3-3.400-6.700-6.500 0-1 .5-1.900 1.300-2.400z"/></svg></a>
@@ -248,5 +250,8 @@ document.getElementById('edit').onclick=()=>location.href='?edit&sem='+(new URLS
 document.getElementById('share').onclick=async()=>{const url='https://ch23074-jpg.github.io/ROUTINE-CH-13/',b=document.getElementById('share');
 try{if(navigator.share)await navigator.share({title:'Aluminium 13',text:'Chemistry Department – Aluminium 13 app',url});
 else{await navigator.clipboard.writeText(url);b.textContent='Link copied ✓'}}catch(e){if(e.name!=='AbortError')b.textContent=url}};
+</script>
+<script>
+document.getElementById('logout').onclick=()=>{if(!confirm('Log out?'))return;try{localStorage.removeItem('sid');localStorage.removeItem('sname')}catch(e){}location.href=location.pathname};
 </script>
 </html>
