@@ -137,7 +137,8 @@ if(!mine.length)el('p','Nothing added yet.',d);
 mine.forEach(r=>{const c=el('div',null,d);c.className='r';
 if(EDIT){[['t','Note or book title'],['u','PDF link']].forEach(([f,label])=>{const x=el('input',null,c);x.className='w';x.placeholder=label;x.value=r[f]||'';x.oninput=()=>{r[f]=x.value;draw()}});
 const x=el('button','✕ Delete',c);x.className='w';x.onclick=()=>{S.lib.splice(S.lib.indexOf(r),1);courses();draw()}}else el('div',r.t||'PDF',c).className='w';
-if(/^https:\/\//.test(r.u||'')){const a=el('a','📄 Open PDF',c);a.href=r.u;a.target='_blank';a.rel='noopener';a.className='w pdf'}});
+if(/^https:\/\//.test(r.u||'')){const a=el('a','📄 Open PDF',c);a.href=r.u;a.target='_blank';a.rel='noopener';a.className='w pdf';
+if(r.u.startsWith('https://ch23074-jpg.github.io/')){const dl=el('a','⬇ Save for offline',c);dl.href=r.u;dl.download=(r.t||'note').replace(/[\\/:*?"<>|]/g,'-')+'.pdf';dl.className='w pdf'}}});
 if(EDIT){const l=el('label','Upload a PDF: ',d),f=el('input',null,l);f.type='file';f.accept='application/pdf';f.onchange=()=>upload(f.files[0],u=>{S.lib.push({c:name,t:f.files[0].name.replace(/\.pdf$/i,''),u});courses();draw()});
 const b=el('button','+ Add a link',d);b.onclick=()=>{S.lib.push({c:name,t:'',u:''});courses();draw()}}})}
 function list(k,i){if(k=='lib'&&SEM==1)return courses();const P=panels[i];P.textContent='';const sum=el('p',null,P),total=()=>{if(k=='notices'||k=='lib'||k=='gal')return;const a=S[k].reduce((s,r)=>s+(+r.a||0),0),b=S[k].reduce((s,r)=>s+(+r.b||0),0);sum.textContent=k=='fee'?`Total paid: ৳${a} · Total due: ৳${b}`:`Total income: ৳${a} · Total expense: ৳${b} · Balance: ৳${a-b}`};total();
