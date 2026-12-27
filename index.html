@@ -79,6 +79,7 @@ summary{padding:10px 0;opacity:.7;cursor:pointer}
 #wel h1{animation:up .8s 1s both}#wel p{font-size:22px;color:#fde047;animation:up .8s 1.8s both}#wel small{position:absolute;bottom:30px;opacity:.6}
 @keyframes pop{from{transform:scale(0) rotate(-360deg);opacity:0}}@keyframes glow{to{box-shadow:0 0 45px #3b82f6}}@keyframes up{from{transform:translateY(40px);opacity:0}}
 #logout{margin-top:14px;padding:12px;color:#dc2626;border-color:#dc2626}
+.pc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}.pg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}.pg span{border:1px solid var(--line);border-radius:8px;padding:8px 2px;text-align:center}.pg .yes{background:#15803d;color:#fff;border-color:#15803d;font-weight:700}
 </style>
 <div id="gate" class="e"><div><img src="icon-192.png" alt=""><h2>Aluminium 13</h2><p>Student Login</p>
 <input id="sname" placeholder="Your name" autocomplete="name"><input id="sid" placeholder="Student ID (e.g. CH23000)" autocapitalize="characters" autocomplete="username"><button id="go">Log in</button><p id="gerr"></p></div></div>
@@ -129,7 +130,7 @@ let EDIT=new URLSearchParams(location.search).has('edit');
 const SEM=new URLSearchParams(location.search).get('sem')==='2'?2:1,FILE=SEM==2?'data2.json':'data.json';
 if(SEM==2)S={ct:[],as:[],n1:'',n2:'',cls:Array.from({length:5},()=>Array(6).fill('')),notices:[],fee:[],soc:[],lib:[]};
 const M=['4103 PDMAR','4104 DRIR','4106 SH','4102 MDH','',''];
-const X={cls:[M,['4103 PDMAR','4101 MAKL','4104 DRIR','4109 DHA(Stat)','',''],['','','','','4104 DRIR','4107 DPKR'],['4102 MDH','4101 MAKL','4106 SH','4105 DRIR','',''],['4101 MAKL','4105 DRIR','4106 SH','4109 DHA(Stat)','','']],notices:[],fee:[],soc:[],lib:[],gal:[]};
+const X={cls:[M,['4103 PDMAR','4101 MAKL','4104 DRIR','4109 DHA(Stat)','',''],['','','','','4104 DRIR','4107 DPKR'],['4102 MDH','4101 MAKL','4106 SH','4105 DRIR','',''],['4101 MAKL','4105 DRIR','4106 SH','4109 DHA(Stat)','','']],notices:[],fee:[],soc:[],lib:[],gal:[],pay:[]};
 const DAYS=['Saturday','Sunday','Monday','Tuesday','Wednesday'],TIMES=['9:00-9:50','10:00-10:50','11:00-11:50','12:00-12:50','1:45-2:25','2:30-3:55'];
 const CC={4101:'#d8c4e8',4102:'#d0e2b8',4103:'#c2d8ee',4104:'#fcd9c4',4105:'#fce6a2',4106:'#f3cde0',4107:'#c9ece6',4109:'#dde1e8'};
 const L={gal:[['t','Caption'],['u','Photo / video link','url']],lib:[['c','Course / Subject'],['t','Note or book title'],['u','PDF link (Google Drive)','url']],notices:[['d','Date','date'],['t','Notice']],fee:[['d','Date','date'],['t','Purpose / Roll'],['a','Paid (৳)','number'],['b','Due (৳)','number']],soc:[['d','Date','date'],['t','Details'],['a','Income (৳)','number'],['b','Expense (৳)','number']]};
@@ -152,7 +153,29 @@ if(gd){const dl=el('a','⬇ Save for offline',c);dl.href='https://drive.google.c
 else if(r.u.startsWith('https://ch23074-jpg.github.io/')){const dl=el('a','⬇ Save for offline',c);dl.href=r.u;dl.download=(r.t||'note').replace(/[\\/:*?"<>|]/g,'-')+'.pdf';dl.className='w pdf'}}});
 if(EDIT){const l=el('label','Upload a PDF: ',d),f=el('input',null,l);f.type='file';f.accept='application/pdf';f.onchange=()=>upload(f.files[0],u=>{S.lib.push({c:name,t:f.files[0].name.replace(/\.pdf$/i,''),u});courses();draw()});
 const b=el('button','+ Add a link',d);b.onclick=()=>{S.lib.push({c:name,t:'',u:''});courses();draw()}}})}
-function list(k,i){if(k=='lib'&&SEM==1)return courses();const P=panels[i];P.textContent='';const sum=el('p',null,P),total=()=>{if(k=='notices'||k=='lib'||k=='gal')return;const a=S[k].reduce((s,r)=>s+(+r.a||0),0),b=S[k].reduce((s,r)=>s+(+r.b||0),0);sum.textContent=k=='fee'?`Total paid: ৳${a} · Total due: ৳${b}`:`Total income: ৳${a} · Total expense: ৳${b} · Balance: ৳${a-b}`};total();
+let older=[];
+if(SEM==2)fetch('data.json',{cache:'no-store'}).then(r=>r.json()).then(j=>older=j.pay||[]).catch(()=>{});
+const clean=v=>String(v||'').replace(/[\s-]/g,'').toUpperCase();
+const SHEET=[["CH23003","Md Nazmul Islam","567"],["CH23005","Mst. Maksoda",""],["CH23007","Al Shadid Khan Shuvo",""],["CH23008","Sanim Hosain","6"],["CH23011","Sreebas Bormon","7"],["CH23012","Mst. Tasmia Tabassum","7"],["CH23013","Nafisa Tahsin","67"],["CH23014","Nione Das",""],["CH23015","Tanni Sarker",""],["CH23020","Shishir Das",""],["CH23021","Mst. Ritu Khatun",""],["CH23022","Ankur Paul","67"],["CH23025","Mehbuba Khan","67"],["CH23026","Md Shohel Rana",""],["CH23027","Md. Naimul Hasan Siam",""],["CH23028","Kakoli Rani Ray","67"],["CH23033","Fuhad Ahmed","67"],["CH23035","Sadia Nusrat","12345"],["CH23039","Tanvir Ahmmed","5678"],["CH23040","Sagar Mia",""],["CH23041","Md. Nahidur Rahman","67"],["CH23042","Md. Razon Ahmed","67"],["CH23043","Mahibur Rahman Mahi","234567"],["CH23044","Samia Sultana","67"],["CH23045","Abdullah Miah","567"],["CH23047","Md. Jibon Ali",""],["CH23048","Nazia Islam Meem","567"],["CH23049","Anindita Shaha Upoma","6"],["CH23051","Md. Israque Abid Nur","67"],["CH23052","Khalid Ferdous","5"],["CH23053","Munayem Bhuiyan Pavel",""],["CH23059","Md. Zahidul Islam",""],["CH23062","Mst. Fatema Akter Era","67"],["CH23063","Nusrat Jahan Urmi","67"],["CH23068","Mst. Shamsun Nahar Suma","567"],["CH23072","Sonia Akter","67"],["CH23073","Asrim Islam Hamim","67"],["CH23074","Md. Al-Amin",""],["CH22005","Shahed Bin Sultan","12345"],["CH22026","Tonoy Saha","67"],["CH22030","M.S. Alam Khan Srabon","567"],["CH22047","Sadia Sultana","7"],["CH22048","Mehedi Hasan","567"],["CH22057","Tajnuba Alam Saba","567"]];
+function payBox(P){const box=el('div',null,P);el('h3','Check your payment',box);
+const q=el('input',null,box);q.placeholder='Student ID or name';const b=el('button','🔍 Search',box),out=el('div',null,box);
+const SEMS=['1-1','1-2','2-1','2-2','3-1','3-2','4-1','4-2'];
+const find=()=>{out.textContent='';const raw=q.value.trim().toLowerCase(),id=clean(q.value);if(raw.length<3)return el('p','Type a student ID or at least 3 letters of a name.',out);
+const all=[...older,...S.pay],hits=SHEET.filter(r=>r[0]===id||r[1].toLowerCase().includes(raw));
+if(!hits.length&&all.some(r=>clean(r.id)===id))hits.push([id,'','']);
+if(!hits.length)return el('p','Not found in the payment sheet: '+q.value,out);
+hits.forEach(([sid,name,paid])=>{const c=el('div',null,out);c.className='pc';el('b',name?`${name} · ${sid}`:sid,c);const g=el('div',null,c);g.className='pg';const more=all.filter(r=>clean(r.id)===sid);
+SEMS.forEach((m,n)=>{const ok=paid.includes(String(n+1))||more.some(r=>r.m.trim()===m);el('span',`${m} ${ok?'✅':'—'}`,g).className=ok?'yes':''});
+more.filter(r=>!SEMS.includes(r.m.trim())).forEach(r=>el('div',`✅ ${r.m}${r.a?' — ৳'+r.a:''}${r.d?' ('+r.d+')':''}`,c))})};
+b.onclick=find;q.onkeydown=e=>{if(e.key==='Enter')find()};
+if(EDIT){el('h3','Add payments',box);el('p','One per line: ID | Month or Semester | Amount | Date',box);
+const t=el('textarea',null,box);t.rows=5;t.placeholder='CH23000 | 4-2 | 50 | 5/1/2027';
+const add=el('button','+ Add to list',box),info=el('p',`Saved records: ${S.pay.length}`,box);
+add.onclick=()=>{const bad=[];let n=0;t.value.split('\n').filter(l=>l.trim()).forEach(l=>{const [id,m,a,d]=l.split('|').map(x=>x.trim());if(!id||!m)return bad.push(l);S.pay.push({id:clean(id),m,a:+a||0,d:d||''});n++});
+t.value=bad.join('\n');info.textContent=`Added ${n}. Saved records: ${S.pay.length}.${bad.length?' Lines left in the box were not understood.':' Now tap Publish for everyone.'}`;draw()};
+const del=el('button','Delete records of the ID in the search box',box);del.onclick=()=>{const id=clean(q.value),c=S.pay.filter(r=>clean(r.id)===id).length;if(c&&confirm(`Delete ${c} record(s) of ${id}?`)){S.pay=S.pay.filter(r=>clean(r.id)!==id);draw();find()}}}
+el('h3','Association income and expense',box)}
+function list(k,i){if(k=='lib'&&SEM==1)return courses();const P=panels[i];P.textContent='';if(k=='soc')payBox(P);const sum=el('p',null,P),total=()=>{if(k=='notices'||k=='lib'||k=='gal')return;const a=S[k].reduce((s,r)=>s+(+r.a||0),0),b=S[k].reduce((s,r)=>s+(+r.b||0),0);sum.textContent=k=='fee'?`Total paid: ৳${a} · Total due: ৳${b}`:`Total income: ৳${a} · Total expense: ৳${b} · Balance: ৳${a-b}`};total();
 if(!S[k].length)el('p','Nothing added yet.',P);
 S[k].forEach((r,n)=>{const c=el('div',null,P);c.className='r';L[k].forEach(([f,label,type])=>{if(EDIT){const x=el('input',null,c);x.type=type||'text';x.placeholder=label;x.setAttribute('aria-label',label);x.value=r[f]||'';if(f=='t')x.className='w';x.oninput=()=>{r[f]=x.value;total();draw()}}else if(f=='u'&&k=='gal'){const u=r.u||'';if(!/^https:\/\//.test(u))return;
 if(/\.jpg$/i.test(u)){const m=el('img',null,c);m.src=u;m.alt=r.t||'Photo';m.loading='lazy';m.className='w media'}
