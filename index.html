@@ -82,7 +82,7 @@ summary{padding:10px 0;opacity:.7;cursor:pointer}
 <div id="gate" class="e"><div><img src="icon-192.png" alt=""><h2>Aluminium 13</h2><p>Student Login</p>
 <input id="sname" placeholder="Your name" autocomplete="name"><input id="sid" placeholder="Student ID (e.g. CH23000)" autocapitalize="characters" autocomplete="username"><button id="go">Log in</button><p id="gerr"></p></div></div>
 <script>
-(()=>{const ok=v=>/^(CH2[23]\d{3}|CH21037)$/.test(v),g=document.getElementById('gate'),i=document.getElementById('sid'),n=document.getElementById('sname'),err=document.getElementById('gerr');
+(()=>{const IDS='CH23003 CH23005 CH23007 CH23008 CH23011 CH23012 CH23013 CH23014 CH23015 CH23020 CH23021 CH23022 CH23025 CH23026 CH23027 CH23028 CH23033 CH23035 CH23039 CH23040 CH23041 CH23042 CH23043 CH23044 CH23045 CH23047 CH23048 CH23049 CH23051 CH23052 CH23053 CH23059 CH23062 CH23063 CH23068 CH23072 CH23073 CH23074 CH22005 CH22026 CH22030 CH22047 CH22048 CH22057 CH22037 CH21037'.split(' '),ok=v=>IDS.includes(v),g=document.getElementById('gate'),i=document.getElementById('sid'),n=document.getElementById('sname'),err=document.getElementById('gerr');
 const get=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},set=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 let dev=get('dev');if(!dev){dev='d-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);set('dev',dev)}
 const out=()=>{g.hidden=false;err.textContent='You have been removed by the admin.'};
