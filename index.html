@@ -65,6 +65,7 @@ summary{padding:10px 0;opacity:.7;cursor:pointer}
 #msgr{position:fixed;right:16px;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:20;width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,#0a66ff,#a033ff);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.35)}main{padding-bottom:90px}
 #gate{position:fixed;inset:0;z-index:1000;background:linear-gradient(160deg,#0b1530,#1f3864);display:flex;align-items:center;justify-content:center;padding:20px;color:#fff;text-align:center}
 #gate>div{width:100%;max-width:340px}#gate img{width:110px;height:110px;border-radius:50%}#gate input{margin:6px 0 10px;text-align:center}#gate button{background:#2563eb;color:#fff;border:0;padding:12px}
+.course{background:var(--card);border:1px solid var(--line);border-left:5px solid #2563eb;border-radius:12px;padding:0 12px;margin:8px 0}.course[open]{padding-bottom:12px}.course summary{opacity:1;font-weight:700;padding:14px 0}
 </style>
 <div id="gate" class="e"><div><img src="icon-192.png" alt=""><h2>Aluminium 13</h2><p>Student Login</p>
 <input id="sid" placeholder="Student ID (e.g. CH23000)" autocapitalize="characters" autocomplete="username"><button id="go">Log in</button><p id="gerr"></p></div></div>
@@ -113,7 +114,18 @@ let panels;
 function cls(){const P=panels[1];P.textContent='';el('h3','Class Routine — Room CHEM401',P);const w=el('div',null,P);w.className='sc';const t=el('table',null,w),h=el('tr',null,t);['Day',...TIMES].forEach(x=>el('th',x,h));
 S.cls.forEach((row,i)=>{const r=el('tr',null,t);el('th',DAYS[i],r);row.forEach((v,j)=>{const d=el('td',null,r),paint=x=>{d.style.background=CC[x.slice(0,4)]||'';d.style.color=CC[x.slice(0,4)]?'#111':''};paint(v);
 if(EDIT){const n=el('input',null,d);n.value=v;n.oninput=()=>{row[j]=n.value;paint(n.value);draw()}}else d.textContent=v})})}
-function list(k,i){const P=panels[i];P.textContent='';const sum=el('p',null,P),total=()=>{if(k=='notices'||k=='lib'||k=='gal')return;const a=S[k].reduce((s,r)=>s+(+r.a||0),0),b=S[k].reduce((s,r)=>s+(+r.b||0),0);sum.textContent=k=='fee'?`Total paid: ৳${a} · Total due: ৳${b}`:`Total income: ৳${a} · Total expense: ৳${b} · Balance: ৳${a-b}`};total();
+const COURSES=['Applications of Spectroscopic Methods in Chemical Analysis','Biophysical Chemistry','Electrode Process and Statistical Thermodynamics','Environmental Chemistry','Green Chemistry','Theoretical Organic Chemistry','Chemistry of Natural Products','Identification of Organic Compounds (Laboratory)','Others'],opened=new Set();
+function courses(){const P=panels[5];P.textContent='';COURSES.forEach((name,n)=>{
+const mine=S.lib.filter(r=>n<8?r.c===name:!COURSES.slice(0,8).includes(r.c)),d=el('details',null,P);d.className='course';d.open=opened.has(n);d.ontoggle=()=>{d.open?opened.add(n):opened.delete(n)};
+el('summary',`${n+1}. ${name} (${mine.length})`,d);
+if(!mine.length)el('p','Nothing added yet.',d);
+mine.forEach(r=>{const c=el('div',null,d);c.className='r';
+if(EDIT){[['t','Note or book title'],['u','PDF link']].forEach(([f,label])=>{const x=el('input',null,c);x.className='w';x.placeholder=label;x.value=r[f]||'';x.oninput=()=>{r[f]=x.value;draw()}});
+const x=el('button','✕ Delete',c);x.className='w';x.onclick=()=>{S.lib.splice(S.lib.indexOf(r),1);courses();draw()}}else el('div',r.t||'PDF',c).className='w';
+if(/^https:\/\//.test(r.u||'')){const a=el('a','📄 Open PDF',c);a.href=r.u;a.target='_blank';a.rel='noopener';a.className='w pdf'}});
+if(EDIT){const l=el('label','Upload a PDF: ',d),f=el('input',null,l);f.type='file';f.accept='application/pdf';f.onchange=()=>upload(f.files[0],u=>{S.lib.push({c:name,t:f.files[0].name.replace(/\.pdf$/i,''),u});courses();draw()});
+const b=el('button','+ Add a link',d);b.onclick=()=>{S.lib.push({c:name,t:'',u:''});courses();draw()}}})}
+function list(k,i){if(k=='lib'&&SEM==1)return courses();const P=panels[i];P.textContent='';const sum=el('p',null,P),total=()=>{if(k=='notices'||k=='lib'||k=='gal')return;const a=S[k].reduce((s,r)=>s+(+r.a||0),0),b=S[k].reduce((s,r)=>s+(+r.b||0),0);sum.textContent=k=='fee'?`Total paid: ৳${a} · Total due: ৳${b}`:`Total income: ৳${a} · Total expense: ৳${b} · Balance: ৳${a-b}`};total();
 if(!S[k].length)el('p','Nothing added yet.',P);
 S[k].forEach((r,n)=>{const c=el('div',null,P);c.className='r';L[k].forEach(([f,label,type])=>{if(EDIT){const x=el('input',null,c);x.type=type||'text';x.placeholder=label;x.setAttribute('aria-label',label);x.value=r[f]||'';if(f=='t')x.className='w';x.oninput=()=>{r[f]=x.value;total();draw()}}else if(f=='u'&&k=='gal'){const u=r.u||'';if(!/^https:\/\//.test(u))return;
 if(/\.jpg$/i.test(u)){const m=el('img',null,c);m.src=u;m.alt=r.t||'Photo';m.loading='lazy';m.className='w media'}
