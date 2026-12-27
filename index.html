@@ -162,7 +162,7 @@ let V=null,vsha;const PAID={"CH23003":"567","CH23005":"","CH23007":"","CH23008":
 const enc=async(o,pw)=>{const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
 const d=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await aes(pw,salt),new TextEncoder().encode(JSON.stringify(o))));return JSON.stringify({salt:b64(salt),iv:b64(iv),data:b64(d)})};
 const dec=async(t,pw)=>{const k=JSON.parse(t);return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:un64(k.iv)},await aes(pw,un64(k.salt)),un64(k.data))))};
-async function save(){const pw=sessionStorage.getItem('vpw');const r=await put('private.enc',btoa(await enc(V,pw)),vsha);vsha=r.content.sha;
+async function save(){const pw=localStorage.getItem('ghkey');const r=await put('private.enc',btoa(await enc(V,pw)),vsha);vsha=r.content.sha;
 const o=await gh('/contents/paid.json');await put('paid.json',btoa(JSON.stringify(Object.fromEntries(V.rows.map(x=>[x[0],x[2]])))),o.ok?(await o.json()).sha:undefined)}
 function payBox(P){const box=el('div',null,P);box.className='rs';const hd=el('div',null,box);hd.className='rsh';el('b','🧪 Rasayan Sangsad',hd);el('span','Chemistry Association · Fund Collection',hd);
 el('h3','Check your payment',box);const mq=el('input',null,box);mq.placeholder='Your student ID';const mb=el('button','🔍 Search',box),mine=el('div',null,box);
@@ -187,13 +187,12 @@ q.oninput=find;const p=el('button','⬇ Updated list (PDF)',area);p.onclick=shee
 const s=el('button','📄 Signed sheet (scan)',area);s.onclick=()=>down(new Blob([un64(V.scan)],{type:'application/pdf'}),'sangsad.pdf');
 const l=el('label','Replace the scanned PDF: ',area),f=el('input',null,l);f.type='file';f.accept='application/pdf';
 f.onchange=async()=>{const x=f.files[0];if(!x||x.size>600000)return alert('Choose a PDF under 600 KB.');const old=V.scan;V.scan=b64(new Uint8Array(await x.arrayBuffer()));try{await save();msg.textContent='Scan replaced.'}catch(e){V.scan=old;msg.textContent='Not saved (error '+e+')'}}};
-async function unlock(){const pw=sessionStorage.getItem('vpw')||prompt('Records password')||'';if(!pw)return;msg.textContent='Opening…';
-try{const r=await gh('/contents/private.enc');if(!r.ok)throw 0;const j=await r.json();V=await dec(atob(j.content.replace(/\n/g,'')),pw);vsha=j.sha;sessionStorage.setItem('vpw',pw);msg.textContent='';show()}
-catch(e){sessionStorage.removeItem('vpw');msg.textContent='Could not open. Check the password, or choose the file the first time.'}}
-async function start(file){if(!file)return;const pw=prompt('Create a records password (at least 12 characters). Do not forget it.')||'';if(pw.length<12)return alert('At least 12 characters.');
-if(prompt('Type it again')!==pw)return alert('The passwords differ.');
-try{const d=JSON.parse(await file.text());if(!d.rows)throw 'wrong file';const o=await gh('/contents/private.enc');if(o.ok){if(!confirm('Replace the records already saved?'))return;vsha=(await o.json()).sha}
-V=d;sessionStorage.setItem('vpw',pw);msg.textContent='Saving…';await save();S.pay=[];S.tick={};draw();msg.textContent='Saved privately. Now tap Publish for everyone once.';show()}
+async function unlock(){msg.textContent='Opening…';const key=localStorage.getItem('ghkey');
+try{const r=await gh('/contents/private.enc');if(!r.ok)throw 0;const j=await r.json(),t=atob(j.content.replace(/\n/g,''));vsha=j.sha;
+try{V=await dec(t,key)}catch(e){const old=prompt('Enter the old records password one last time')||'';V=await dec(t,old);await save()}msg.textContent='';show()}
+catch(e){V=null;msg.textContent='Could not open. Choose sangsad-private.json once to set it up again.'}}
+async function start(file){if(!file)return;try{const d=JSON.parse(await file.text());if(!d.rows)throw 'wrong file';const o=await gh('/contents/private.enc');if(o.ok){if(!confirm('Replace the records already saved?'))return;vsha=(await o.json()).sha}
+V=d;msg.textContent='Saving…';await save();S.pay=[];S.tick={};draw();msg.textContent='Saved privately. Now tap Publish for everyone once.';show()}
 catch(e){V=null;msg.textContent='Not saved (error '+e+')'}}
 show()}
 function sheetPdf(){const rows=V.rows,c=document.createElement('canvas');c.width=1754;c.height=1240;const g=c.getContext('2d'),W=[60,170,520,...Array(8).fill(112)],h=Math.min(23,1090/(rows.length+1));
