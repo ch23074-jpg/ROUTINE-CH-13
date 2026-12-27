@@ -66,6 +66,7 @@ summary{padding:10px 0;opacity:.7;cursor:pointer}
 #gate{position:fixed;inset:0;z-index:1000;background:linear-gradient(160deg,#0b1530,#1f3864);display:flex;align-items:center;justify-content:center;padding:20px;color:#fff;text-align:center}
 #gate>div{width:100%;max-width:340px}#gate img{width:110px;height:110px;border-radius:50%}#gate input{margin:6px 0 10px;text-align:center}#gate button{background:#2563eb;color:#fff;border:0;padding:12px}
 .course{background:var(--card);border:1px solid var(--line);border-left:5px solid #2563eb;border-radius:12px;padding:0 12px;margin:8px 0}.course[open]{padding-bottom:12px}.course summary{opacity:1;font-weight:700;padding:14px 0}
+#tg{position:fixed;right:16px;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:20;width:60px;height:60px;border-radius:50%;background:#229ed9;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.35)}main{padding-bottom:165px}
 </style>
 <div id="gate" class="e"><div><img src="icon-192.png" alt=""><h2>Aluminium 13</h2><p>Student Login</p>
 <input id="sid" placeholder="Student ID (e.g. CH23000)" autocapitalize="characters" autocomplete="username"><button id="go">Log in</button><p id="gerr"></p></div></div>
@@ -91,6 +92,7 @@ document.getElementById('go').onclick=login;i.onkeydown=e=>{if(e.key==='Enter')l
 <button id="edit" class="e">✎ Edit</button>
 <button id="share" class="e">📤 Share app</button>
 </main>
+<a id="tg" class="e" href="https://t.me/+2JGu6TCb6IgwYjhl" target="_blank" rel="noopener" aria-label="Telegram group"><svg viewBox="0 0 24 24" width="32" height="32"><path fill="#fff" d="M21.5 3.5L2.8 10.8c-.9.4-.9 1.200.1 1.500l4.7 1.5 1.8 5.600c.2.7.7.8 1.200.3l2.700-2.500 4.800 3.500c.8.5 1.500.2 1.700-.8l3-15c.3-1.200-.5-1.800-1.300-1.400zM9 13.500l9-5.700-7.3 7-.3 3z"/></svg></a>
 <a id="msgr" class="e" href="https://m.me/j/_56l_gmxgoGdlIOW/?send_source=gc%3Acopy_invite_link_t" target="_blank" rel="noopener" aria-label="Messenger group"><svg viewBox="0 0 24 24" width="34" height="34"><path fill="#fff" d="M12 2C6.4 2 2 6.1 2 11.6c0 2.9 1.2 5.4 3.2 7.1V22l3-1.7c1.2.4 2.4.6 3.8.6 5.6 0 10-4.1 10-9.3S17.600 2 12 2z"/><path fill="none" stroke="#0a66ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M6 14l4-4.500 3.500 2.800L18 9.500"/></svg></a>
 <script>
 const $=i=>document.getElementById(i);
