@@ -102,6 +102,8 @@ nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}nav button{border-r
 main>#edit,main>#share,main>#logout{width:calc(33.333% - 5px);display:inline-block;margin:16px 2px 0;padding:10px 2px;font-size:13px;vertical-align:top}
 #fee{padding:10px;font-size:14px}h3{font-size:16px;margin:18px 0 8px}
 .ev{color:#fff;border-radius:16px;padding:22px 16px;margin:12px 0;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.2)}.ev b{display:block;font-size:22px}.ev span{opacity:.85}
+.nimg{border:3px solid #dc2626;border-radius:14px;padding:8px;background:var(--card)}.nimg>b{display:block;padding:6px}.nimg img{width:100%;border-radius:8px;display:block}.days button.sel{background:#1f3864;color:#fff}
+section.notices:not([hidden]){display:flex;flex-direction:column}.nbox{order:9;margin-top:16px}
 </style>
 <div id="gate" class="e"><div><img src="icon-192.png" alt=""><h2>Aluminium 13</h2><p>Student Login</p>
 <input id="sname" placeholder="Your name" autocomplete="name"><input id="sid" placeholder="Student ID (e.g. CH23000)" autocapitalize="characters" autocomplete="username"><button id="go">Log in</button><p id="gerr"></p></div></div>
@@ -268,7 +270,7 @@ if(all[v]===undefined)return el('p','No record found. Please contact the CR.',mi
 const c=el('div',null,mine);c.className='pc';el('b',v,c);grid(c,()=>all[v])};
 const note=el('div','ℹ️ This list includes only those students who have paid to CR Md. Al-Amin and CR Fatema Akter Era.',box);note.className='rsn';
 el('h3','Association income and expense',box)}
-function list(k,i){if(k=='lib'&&SEM==1)return courses();const E=k=='soc'?admin():EDIT,P=panels[i];P.textContent='';if(k=='soc')payBox(P);if(k=='notices')el('div',null,P).id='auto';const sum=el('p',null,P),total=()=>{if(k=='notices'||k=='lib'||k=='gal')return;const a=S[k].reduce((s,r)=>s+(+r.a||0),0),b=S[k].reduce((s,r)=>s+(+r.b||0),0);sum.textContent=k=='fee'?`Total paid: ৳${a} · Total due: ৳${b}`:`Total income: ৳${a} · Total expense: ৳${b} · Balance: ৳${a-b}`};total();
+function list(k,i){if(k=='lib'&&SEM==1)return courses();const E=k=='soc'?admin():EDIT,P=panels[i];P.textContent='';if(k=='soc')payBox(P);if(k=='notices'){imgNotice(P);el('div',null,P).id='auto'}const sum=el('p',null,P),total=()=>{if(k=='notices'||k=='lib'||k=='gal')return;const a=S[k].reduce((s,r)=>s+(+r.a||0),0),b=S[k].reduce((s,r)=>s+(+r.b||0),0);sum.textContent=k=='fee'?`Total paid: ৳${a} · Total due: ৳${b}`:`Total income: ৳${a} · Total expense: ৳${b} · Balance: ৳${a-b}`};total();
 if(!S[k].length)el('p','Nothing added yet.',P);
 S[k].forEach((r,n)=>{const c=el('div',null,P);c.className='r';L[k].forEach(([f,label,type])=>{if(E){const x=el('input',null,c);x.type=type||'text';x.placeholder=label;x.setAttribute('aria-label',label);x.value=r[f]||'';if(f=='t')x.className='w';x.oninput=()=>{r[f]=x.value;total();draw()}}else if(f=='u'&&k=='gal'){const u=r.u||'';if(!/^https:\/\//.test(u))return;
 if(/\.jpg$/i.test(u)){const m=el('img',null,c);m.src=u;m.alt=r.t||'Photo';m.loading='lazy';m.className='w media'}
@@ -278,6 +280,21 @@ if(E){const x=el('button','✕ Delete',c);x.onclick=()=>{S[k].splice(n,1);list(k
 if(E){if(k=='lib'){const l=el('label','Upload a PDF: ',P),f=el('input',null,l);f.type='file';f.accept='application/pdf';f.onchange=()=>upload(f.files[0],u=>{S.lib.push({c:'',t:f.files[0].name.replace(/\.pdf$/i,''),u});list(k,i);draw()})}
 if(k=='gal'){const l=el('label','Upload photos / short videos: ',P),f=el('input',null,l);f.type='file';f.accept='image/*,video/mp4';f.multiple=true;f.onchange=()=>media([...f.files])}
 const x=el('button','+ Add new',P);x.onclick=()=>{S[k].push({d:'',t:'',a:'',b:''});list(k,i);draw()}}}
+let pickN=null;
+function imgNotice(P){const box=el('div',null,P);box.className='nbox';P.classList.add('notices');const show=()=>{box.textContent='';const list=(S.img=S.img||[]);el('h3','🖼️ Official notice',box);
+if(admin()){const f=el('div',null,box);f.className='pc';el('b','➕ Add a photo notice (admin)',f);const t=el('input',null,f);t.placeholder='Short title (optional)';
+const l=el('label','Choose the photo: ',f),i=el('input',null,l);i.type='file';i.accept='image/*';const msg=el('p',null,f);
+i.onchange=async()=>{const file=i.files[0];if(!file)return;msg.textContent='Uploading…';i.disabled=true;
+try{const im=await createImageBitmap(file),k=Math.min(1,2000/Math.max(im.width,im.height)),v=document.createElement('canvas');v.width=im.width*k;v.height=im.height*k;v.getContext('2d').drawImage(im,0,0,v.width,v.height);
+const blob=await new Promise(r=>v.toBlob(r,'image/jpeg',.85)),path=`files/notice-${Date.now()}.jpg`;await put(path,b64(new Uint8Array(await blob.arrayBuffer())));
+const item={d:new Date().toLocaleDateString('en-CA'),t:t.value.trim(),u:'https://ch23074-jpg.github.io/ROUTINE-CH-13/'+path};list.push(item);pickN=item;draw();show();await publish()}
+catch(e){msg.textContent='Upload failed (error '+e+')';i.disabled=false}}}
+if(!list.length)return el('p','No photo notice yet.',box);
+const newest=[...list].reverse(),cur=list.includes(pickN)?pickN:newest[0];
+const c=el('div',null,box);c.className='nimg';el('b',`${cur===newest[0]?'🆕 Latest · ':''}${date(cur.d)}${cur.t?' · '+cur.t:''}`,c);
+const a=el('a',null,c);a.href=cur.u;a.target='_blank';a.rel='noopener';const m=el('img',null,a);m.src=cur.u;m.alt=cur.t||'Official notice';m.onerror=()=>{if(!m.nextSibling)el('p','The photo is not ready yet. Please reopen in a few minutes.',a)};
+if(admin()){const x=el('button','✕ Delete this notice',c);x.onclick=async()=>{if(!confirm('Delete this notice?'))return;list.splice(list.indexOf(cur),1);pickN=null;draw();show();await publish()}}
+if(newest.length>1){el('h3','🗂️ Older notices',box);const g=el('div',null,box);g.className='days';newest.forEach(n=>{const b=el('button',`${date(n.d)}${n.t?' · '+n.t:''}`,g);if(n===cur)b.className='sel';b.onclick=()=>{pickN=n;show();box.scrollIntoView()}})}};show()}
 function events(){const P=panels[3];P.textContent='';[['🚌 Tour','#0e7490'],['🎉 Rag Program','#be185d']].forEach(([t,col])=>{const c=el('div',null,P);c.className='ev';c.style.background=col;el('b',t,c);el('span','Details coming soon',c)})}
 function extra(){const main=document.querySelector('main'),nav=el('nav');const bar=el('div');bar.className='sem';[1,2].forEach(n=>{const a=el('a',`4th Year · ${n==1?'1st':'2nd'} Semester`,bar);a.href='?sem='+n+(EDIT?'&edit':'');if(n==SEM)a.className='on'});const stick=el('div');stick.className='stick';stick.append($('tick'),nav);main.querySelector('header').after(bar,stick);
 panels=['📋 Routine','🏫 Class','📢 Notice','🎯 Events','🧪 Sangsad','📚 Materials','🖼️ Gallery'].map((name,i)=>{const b=el('button',name,nav),p=el('section');$('msg').before(p);p.hidden=i>0;if(!i)b.className='on';b.onclick=()=>{panels.forEach((q,j)=>{q.hidden=j!=i;nav.children[j].className=j==i?'on':''})};return p});
