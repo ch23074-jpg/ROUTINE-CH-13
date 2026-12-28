@@ -125,7 +125,7 @@ set('sid',v);set('sname',m);if(!get('blk'))welcome();if(!get('blk'))g.hidden=tru
 </script>
 <main>
 <header><img src="icon-192.png" alt="Aluminium 13 logo"><div><b>Aluminium 13</b><span>Chemistry Department</span></div></header>
-<a id="fee" class="e" href="https://ucam.mbstu.ac.bd/Security/Login.aspx" target="_blank" rel="noopener">💳 Pay Semester Fee</a>
+<a id="fee" referrerpolicy="no-referrer" class="e" href="https://ucam.mbstu.ac.bd/Security/Login.aspx" target="_blank" rel="noopener">💳 Pay Semester Fee</a>
 <div id="tick" class="e" hidden><b>NOTICE</b><div><span></span></div></div>
 <button id="bell" class="e" hidden>🔔 Enable notifications</button>
 <div id="editor" class="e"><h3>CT Routine</h3><div id="ct"></div><button data-add="ct">+ Add CT</button>
@@ -394,5 +394,12 @@ else{await navigator.clipboard.writeText(url);b.textContent='Link copied ✓'}}c
 </script>
 <script>
 document.getElementById('logout').onclick=()=>{if(!confirm('Log out?'))return;try{localStorage.removeItem('sid');localStorage.removeItem('sname')}catch(e){}location.href=location.pathname};
+</script>
+<script>
+(()=>{const f=document.getElementById('fee'),url='https://ucam.mbstu.ac.bd/Security/Login.aspx';
+f.rel='noopener noreferrer';
+if(/Android/i.test(navigator.userAgent)){f.href='intent://ucam.mbstu.ac.bd/Security/Login.aspx#Intent;scheme=https;package=com.android.chrome;end';f.removeAttribute('target')}
+const c=document.createElement('button');c.textContent='📋 Copy fee website link';c.className='e';c.style.marginTop='6px';f.after(c);
+c.onclick=async()=>{try{await navigator.clipboard.writeText(url);c.textContent='✅ Copied. Paste it in Chrome.'}catch(e){prompt('Copy this link',url)}}})();
 </script>
 </html>
