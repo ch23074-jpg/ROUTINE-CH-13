@@ -90,6 +90,11 @@ summary{padding:10px 0;opacity:.7;cursor:pointer}
 .ctabs{display:flex;gap:6px;margin-top:10px}.ctabs button{font-size:13px;padding:10px 2px}.ctabs .on{background:var(--c);border-color:var(--c);color:#fff}.pdf.yt{background:#dc2626}
 .mk{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}.mk div{border:2px solid var(--c);border-radius:10px;padding:8px 2px;text-align:center;font-size:13px}.mk b{display:block;font-size:22px}
 .avg{background:var(--c);color:#fff;border-radius:10px;padding:12px;font-weight:700;text-align:center}.need{border-left:5px solid var(--c);padding:6px 10px;margin:6px 0;font-weight:600}
+.days{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.days button{width:auto;flex:1}
+.dhead{display:flex;justify-content:space-between;align-items:center;gap:8px;background:linear-gradient(135deg,#1f3864,#2563eb);color:#fff;border-radius:14px;padding:14px;margin-top:10px}.dhead span{background:#fde047;color:#111;border-radius:999px;padding:3px 10px;font-weight:700}
+.cl{position:relative;background:var(--card);border:1px solid var(--line);border-left:6px solid #2563eb;border-radius:12px;padding:12px;margin:10px 0}.cl b,.cl strong,.cl span{display:block}.cl b{font-size:18px}
+.cl.off{border-color:#dc2626}.cl.off>div:first-child{position:relative;opacity:.55}.cl.off>div:first-child::after{content:"";position:absolute;inset:0;background:linear-gradient(to top right,transparent calc(50% - 2px),#dc2626 50%,transparent calc(50% + 2px)),linear-gradient(to bottom right,transparent calc(50% - 2px),#dc2626 50%,transparent calc(50% + 2px))}
+.cl em{display:block;margin-top:6px;color:#dc2626;font-weight:700;font-size:13px}.adm{display:flex;gap:6px;margin-top:8px}.copy{margin-top:6px;padding:13px;background:#15803d;color:#fff;border:0}
 </style>
 <div id="gate" class="e"><div><img src="icon-192.png" alt=""><h2>Aluminium 13</h2><p>Student Login</p>
 <input id="sname" placeholder="Your name" autocomplete="name"><input id="sid" placeholder="Student ID (e.g. CH23000)" autocapitalize="characters" autocomplete="username"><button id="go">Log in</button><p id="gerr"></p></div></div>
@@ -146,9 +151,31 @@ const CC={4101:'#d8c4e8',4102:'#d0e2b8',4103:'#c2d8ee',4104:'#fcd9c4',4105:'#fce
 const L={gal:[['t','Caption'],['u','Photo / video link','url']],lib:[['c','Course / Subject'],['t','Note or book title'],['u','PDF link (Google Drive)','url']],notices:[['d','Date','date'],['t','Notice']],fee:[['d','Date','date'],['t','Purpose / Roll'],['a','Paid (৳)','number'],['b','Due (৳)','number']],soc:[['d','Date','date'],['t','Details'],['a','Income (৳)','number'],['b','Expense (৳)','number']]};
 const el=(n,t,p)=>{const e=document.createElement(n);if(t!=null)e.textContent=t;if(p)p.append(e);return e};
 let panels;
-function cls(){const P=panels[1];P.textContent='';el('h3','Class Routine — Room CHEM401',P);const w=el('div',null,P);w.className='sc';const t=el('table',null,w),h=el('tr',null,t);['Day',...TIMES].forEach(x=>el('th',x,h));
-S.cls.forEach((row,i)=>{const r=el('tr',null,t);el('th',DAYS[i],r);row.forEach((v,j)=>{const d=el('td',null,r),paint=x=>{d.style.background=CC[x.slice(0,4)]||'';d.style.color=CC[x.slice(0,4)]?'#111':''};paint(v);
-if(EDIT){const n=el('input',null,d);n.value=v;n.oninput=()=>{row[j]=n.value;paint(n.value);draw()}}else d.textContent=v})})}
+function cls(){const P=panels[1];P.textContent='';const boss=admin(),times=S.times||(S.times=[...TIMES]),room=S.room||'CHEM401';S.cx=S.cx||{};S.tm=S.tm||{};
+el('h3','🔍 Class schedule by day',P);const chips=el('div',null,P);chips.className='days';const q=el('input',null,P);q.placeholder='Type a day: Saturday, Monday, today…';
+const out=el('div',null,P);
+const keys=[['sun','রবি'],['mon','সোম'],['tue','মঙ্গল'],['wed','বুধ'],['thu','বৃহ'],['fri','শুক্র'],['sat','শনি']];
+const which=t=>{t=t.trim().toLowerCase();const now=new Date().getDay();if(t.startsWith('today')||t.startsWith('আজ'))return now;if(t.startsWith('tom')||t.startsWith('আগামী'))return(now+1)%7;return t.length<2?-1:keys.findIndex(([e,b])=>t.startsWith(e)||t.startsWith(b)||(t.length<3&&e.startsWith(t)))};
+const show=w=>{out.textContent='';if(w<0)return;const d=new Date();d.setDate(d.getDate()+(w-d.getDay()+7)%7);
+const key=d.toLocaleDateString('en-CA'),today=key===new Date().toLocaleDateString('en-CA'),when=d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const hd=el('div',null,out);hd.className='dhead';el('b',when,hd);if(today)el('span','Today',hd);
+const i=[6,0,1,2,3].indexOf(w),list=i<0?[]:S.cls[i].map((v,j)=>({v,j})).filter(x=>x.v.trim());
+if(!list.length)el('p','No class on this day 🎉',out);
+const lines=[`📚 Class Schedule — ${when}`,`4th Year ${SEM==2?'2nd':'1st'} Semester · Aluminium 13`,''];
+list.forEach(({v,j},n)=>{const k=key+'|'+j,off=!!S.cx[k],time=S.tm[k]||times[j],[code,...who]=v.trim().split(/\s+/),label=today?'Cancelled for today':'Cancelled for '+d.toLocaleDateString('en-GB',{day:'numeric',month:'long'});
+const c=el('div',null,out);c.className='cl'+(off?' off':'');const body=el('div',null,c);el('b','🕘 '+time+(S.tm[k]?' (changed)':''),body);el('strong',`Course ${code} · ${who.join(' ')}`,body);el('span','🏫 Room '+room,body);
+if(off)el('em','❌ '+label,c);
+lines.push(`${n+1}. ${time}${S.tm[k]?' (new time)':''}`,`   Course ${code} — ${who.join(' ')} — Room ${room}`);if(off)lines.push(`   ❌ ${label.toUpperCase()}`);
+if(boss){const row=el('div',null,c);row.className='adm';const x=el('button',off?'↩ Restore class':'❌ Cancel class',row);x.onclick=()=>{off?delete S.cx[k]:S.cx[k]=1;draw();show(w)};
+const t=el('button','✏️ Change time',row);t.onclick=()=>{const nt=prompt('New time for this date only (leave empty to reset)',time);if(nt===null)return;nt.trim()&&nt.trim()!==times[j]?S.tm[k]=nt.trim():delete S.tm[k];draw();show(w)}}});
+if(list.length){const cp=el('button','📋 Copy for Messenger',out);cp.className='copy';cp.onclick=async()=>{const text=lines.join('\n');try{await navigator.clipboard.writeText(text)}catch(e){const a=el('textarea',null,document.body);a.value=text;a.select();document.execCommand('copy');a.remove()}cp.textContent='✅ Copied. Paste it in the group.'}}
+if(boss)el('small','After a change, tap Publish for everyone.',out)};
+['Today','Saturday','Sunday','Monday','Tuesday','Wednesday'].forEach(n=>{const b=el('button',n,chips);b.onclick=()=>{q.value=n;show(which(n))}});
+q.oninput=()=>show(which(q.value));show(new Date().getDay());
+el('h3','Weekly routine — Room '+room,P);const wr=el('div',null,P);wr.className='sc';const tb=el('table',null,wr),h=el('tr',null,tb);el('th','Day',h);
+times.forEach((v,j)=>{const th=el('th',boss?null:v,h);if(boss){const x=el('input',null,th);x.value=v;x.setAttribute('aria-label','Class time');x.onchange=()=>{times[j]=x.value;draw();cls()}}});
+S.cls.forEach((row,i)=>{const r=el('tr',null,tb);el('th',DAYS[i],r);row.forEach((v,j)=>{const d=el('td',null,r),paint=x=>{d.style.background=CC[x.slice(0,4)]||'';d.style.color=CC[x.slice(0,4)]?'#111':''};paint(v);
+if(boss){const x=el('input',null,d);x.value=v;x.oninput=()=>{row[j]=x.value;paint(x.value);draw()}}else d.textContent=v})})}
 const COURSES=['Applications of Spectroscopic Methods in Chemical Analysis','Biophysical Chemistry','Electrode Process and Statistical Thermodynamics','Environmental Chemistry','Green Chemistry','Theoretical Organic Chemistry','Chemistry of Natural Products','Identification of Organic Compounds (Laboratory)','Chemistry Research Methodology','Others','Semester Questions','CT Questions'],opened=new Set();
 const openTab={},nk=v=>v.replace(/[\s-]/g,'').toUpperCase();
 function tabs(d,n,name){const bar=el('div'),panes=[el('div'),el('div'),el('div')];bar.className='ctabs';
