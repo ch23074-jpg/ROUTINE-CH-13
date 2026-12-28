@@ -68,7 +68,6 @@ summary{padding:10px 0;opacity:.7;cursor:pointer}
 .course{background:var(--card);border:1px solid var(--line);border-left:5px solid #2563eb;border-radius:12px;padding:0 12px;margin:8px 0}.course[open]{padding-bottom:12px}.course summary{opacity:1;font-weight:700;padding:14px 0}
 #tg{position:fixed;right:16px;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:20;width:60px;height:60px;border-radius:50%;background:#229ed9;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.35)}main{padding-bottom:165px}
 #gate[hidden]{display:none}#gate input{display:block}#who{margin-top:14px;padding:12px}
-#editor{display:none!important}
 #wa{position:fixed;right:16px;bottom:calc(164px + env(safe-area-inset-bottom,0px));z-index:20;width:60px;height:60px;border-radius:50%;background:#25d366;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.35)}main{padding-bottom:240px}
 .course{border:0;background:var(--card);box-shadow:0 4px 14px rgba(0,0,0,.18);border:2px solid var(--c);padding:0;margin:12px 0;overflow:hidden}.course[open]{padding:0 0 12px}
 .course summary{display:flex;align-items:center;gap:12px;background:var(--c);color:#fff;padding:14px 12px;font-size:16px;line-height:1.35;list-style:none}.course summary::-webkit-details-marker{display:none}
@@ -135,7 +134,7 @@ set('sid',v);set('sname',m);if(!get('blk'))welcome();if(!get('blk'))g.hidden=tru
 <a id="msgr" class="e" href="https://m.me/j/_56l_gmxgoGdlIOW/?send_source=gc%3Acopy_invite_link_t" target="_blank" rel="noopener" aria-label="Messenger group"><svg viewBox="0 0 24 24" width="34" height="34"><path fill="#fff" d="M12 2C6.4 2 2 6.1 2 11.6c0 2.9 1.2 5.4 3.2 7.1V22l3-1.7c1.2.4 2.4.6 3.8.6 5.6 0 10-4.1 10-9.3S17.600 2 12 2z"/><path fill="none" stroke="#0a66ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M6 14l4-4.500 3.500 2.800L18 9.500"/></svg></a>
 <script>
 const $=i=>document.getElementById(i);
-const F={ct:[['d','date'],['t','Teacher'],['c','Chapter'],['s','status']],as:[['t','Teacher'],['d','date'],['c','Assignment topic']]};
+const F={ct:[['d','date'],['t','Teacher'],['c','Chapter'],['h','Time'],['rm','Room'],['s','status']],as:[['t','Teacher'],['d','date'],['c','Assignment topic'],['h','Time'],['rm','Room']]};
 const R=(d,t,c,s)=>({d,t,c,s});
 let S={
 ct:[R('2026-12-19',"Helen Ma'am",'Rearrangement','Done'),R('2026-12-21','Ripon Sir','Water Environment','Done'),R('2026-12-23','Delowar Sir','Bioenergetics','Done'),R('2027-01-03','Liton Sir','NMR','Upcoming'),R('2027-01-06',"Helen Ma'am",'Orbital Symmetry Controlled Reactions','Upcoming'),R('2027-01-09','Ripon Sir','','Upcoming'),R('2027-01-11','Pijush Sir','Flavonoids','Upcoming'),R('2027-01-13','Ripon Sir','','Upcoming')],
@@ -250,7 +249,7 @@ if(all[v]===undefined)return el('p','No record found. Please contact the CR.',mi
 const c=el('div',null,mine);c.className='pc';el('b',v,c);grid(c,()=>all[v])};
 const note=el('div','ℹ️ This list includes only those students who have paid to CR Md. Al-Amin and CR Fatema Akter Era.',box);note.className='rsn';
 el('h3','Association income and expense',box)}
-function list(k,i){if(k=='lib'&&SEM==1)return courses();const E=k=='soc'?admin():EDIT,P=panels[i];P.textContent='';if(k=='soc')payBox(P);const sum=el('p',null,P),total=()=>{if(k=='notices'||k=='lib'||k=='gal')return;const a=S[k].reduce((s,r)=>s+(+r.a||0),0),b=S[k].reduce((s,r)=>s+(+r.b||0),0);sum.textContent=k=='fee'?`Total paid: ৳${a} · Total due: ৳${b}`:`Total income: ৳${a} · Total expense: ৳${b} · Balance: ৳${a-b}`};total();
+function list(k,i){if(k=='lib'&&SEM==1)return courses();const E=k=='soc'?admin():EDIT,P=panels[i];P.textContent='';if(k=='soc')payBox(P);if(k=='notices')el('div',null,P).id='auto';const sum=el('p',null,P),total=()=>{if(k=='notices'||k=='lib'||k=='gal')return;const a=S[k].reduce((s,r)=>s+(+r.a||0),0),b=S[k].reduce((s,r)=>s+(+r.b||0),0);sum.textContent=k=='fee'?`Total paid: ৳${a} · Total due: ৳${b}`:`Total income: ৳${a} · Total expense: ৳${b} · Balance: ৳${a-b}`};total();
 if(!S[k].length)el('p','Nothing added yet.',P);
 S[k].forEach((r,n)=>{const c=el('div',null,P);c.className='r';L[k].forEach(([f,label,type])=>{if(E){const x=el('input',null,c);x.type=type||'text';x.placeholder=label;x.setAttribute('aria-label',label);x.value=r[f]||'';if(f=='t')x.className='w';x.oninput=()=>{r[f]=x.value;total();draw()}}else if(f=='u'&&k=='gal'){const u=r.u||'';if(!/^https:\/\//.test(u))return;
 if(/\.jpg$/i.test(u)){const m=el('img',null,c);m.src=u;m.alt=r.t||'Photo';m.loading='lazy';m.className='w media'}
@@ -262,7 +261,7 @@ if(k=='gal'){const l=el('label','Upload photos / short videos: ',P),f=el('input'
 const x=el('button','+ Add new',P);x.onclick=()=>{S[k].push({d:'',t:'',a:'',b:''});list(k,i);draw()}}}
 function extra(){const main=document.querySelector('main'),nav=el('nav');const bar=el('div');bar.className='sem';[1,2].forEach(n=>{const a=el('a',`4th Year · ${n==1?'1st':'2nd'} Semester`,bar);a.href='?sem='+n+(EDIT?'&edit':'');if(n==SEM)a.className='on'});const stick=el('div');stick.className='stick';stick.append($('tick'),nav);main.querySelector('header').after(bar,stick);
 panels=['Routine','Class','Notice','Collection','Rasayan Sangsad','Notes & Books','Gallery'].map((name,i)=>{const b=el('button',name,nav),p=el('section');$('msg').before(p);p.hidden=i>0;if(!i)b.className='on';b.onclick=()=>{panels.forEach((q,j)=>{q.hidden=j!=i;nav.children[j].className=j==i?'on':''})};return p});
-panels[0].append(document.getElementById('editor'),$('c'),$('save').parentNode);document.getElementById('editor').hidden=true;cls();list('notices',2);list('fee',3);list('soc',4);list('lib',5);list('gal',6)}
+panels[0].append(document.getElementById('editor'),$('c'),$('save').parentNode);document.getElementById('editor').hidden=!admin();cls();list('notices',2);list('fee',3);list('soc',4);list('lib',5);list('gal',6)}
 function form(){for(const k in F){$(k).textContent='';S[k].forEach((r,i)=>{const box=document.createElement('div');box.className='r';
 for(const [p,type] of F[k]){const e=document.createElement(type=='status'?'select':'input');
 if(type=='status')['Upcoming','Done'].forEach(o=>e.add(new Option(o)));else{e.type=type=='date'?'date':'text';if(type!='date')e.placeholder=type}
@@ -290,9 +289,13 @@ title('Assignment Routine');
 table([80,300,560,240],[{v:['No.','Teacher Name','Assignment Topic','Submission Date']},...by(S.as).map((r,i)=>({v:[i+1,r.t,r.c||'Pending',date(r.d)],b:1,f:color(r.t)}))]);
 note('Assignment Notice',S.n2);return y+30}
 function ticker(){const now=new Date().toLocaleDateString('en-CA');
-const next=S.ct.filter(r=>r.d>=now&&r.s!='Done').sort((a,b)=>a.d.localeCompare(b.d))[0];
-const items=(S.notices||[]).filter(n=>n.t).reverse().map(n=>'📢 '+n.t);
-if(next)items.push(`📝 Next CT: ${date(next.d)} (${day(next.d)}) — ${next.t}${next.c?', '+next.c:''}`);
+S.ct.forEach(r=>{if(r.d&&r.d<now)r.s='Done'});
+const all=[...S.ct.filter(r=>r.s!='Done').map(r=>['📝 CT',r]),...S.as.map(r=>['📚 Assignment',r])].filter(([,r])=>r.d&&r.d>=now).sort((a,b)=>a[1].d.localeCompare(b[1].d));
+const up=all.filter(([,r])=>r.d===all[0][1].d);
+const auto=$('auto');if(auto){auto.textContent='';el('h3',up.length&&up[0][1].d===now?'📅 Today':'📅 Next date',auto);if(!up.length)el('p','No upcoming CT or assignment.',auto);
+up.forEach(([k,r])=>{const c=el('div',null,auto);c.className='cl ct';el('b',`${k} · ${date(r.d)} (${day(r.d)})${r.d===now?' · TODAY':''}`,c);el('strong',`👨‍🏫 ${r.t||'-'}`,c);el('span',`📖 ${r.c||'Topic to be announced'}`,c);el('span',`🕘 ${r.h||'Time to be announced'}${r.rm?' · 🏫 Room '+r.rm:''}`,c)});el('h3','📢 Other notices',auto)}
+const short=t=>t.length>60?t.slice(0,57)+'…':t;
+const items=[...(S.notices||[]).filter(n=>n.t).reverse().map(n=>'📢 '+n.t),...up.map(([k,r])=>`${k}: ${date(r.d)} (${day(r.d)})${r.h?', '+r.h:''} — ${r.t}${r.c?', '+short(r.c):''}`)];
 const box=$('tick'),sp=box.lastElementChild.firstElementChild,text=items.join('     ★     ');
 box.hidden=!text;if(sp.textContent!==text){sp.textContent=text;sp.style.animationDuration=Math.max(12,text.length/6)+'s'}}
 function draw(){ticker();c.width=W;c.height=4000;const h=paint();c.height=h;g.fillStyle='#fff';g.fillRect(0,0,W,h);paint();
@@ -304,7 +307,7 @@ if(EDIT){try{const r=await gh('/contents/'+FILE);if(!(SEM==2&&r.status==404)){if
 const v=JSON.parse(localStorage.getItem('draft'+SEM));if(v&&v.sha===SHA)S=v.S}catch(e){if(!SHA){localStorage.removeItem('ghkey');sessionStorage.removeItem('ghkey');EDIT=false;alert('Could not open editing. Check the code or connection.')}}}
 if(EDIT){for(const k of ['n1','n2']){$(k).value=S[k];$(k).oninput=()=>{S[k]=$(k).value;draw()}}addBtns();form();
 const p=document.createElement('button');p.textContent='Publish for everyone';p.onclick=publish;$('msg').before(p);if(localStorage.getItem('ghkey')){const q=document.createElement('button');q.textContent='🔑 Set edit code';q.onclick=setCode;$('msg').before(q)}}
-else document.getElementById('editor').hidden=true;
+else document.getElementById('editor').hidden=!admin();
 S=Object.assign(structuredClone(X),S);extra();draw()})();
 const API='https://api.github.com/repos/ch23074-jpg/ROUTINE-CH-13';let SHA='';
 const tok=()=>localStorage.getItem('ghkey')||sessionStorage.getItem('ghkey');
