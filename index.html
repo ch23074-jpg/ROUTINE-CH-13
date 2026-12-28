@@ -87,6 +87,9 @@ summary{padding:10px 0;opacity:.7;cursor:pointer}
 .sg{display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;align-items:center;margin-top:10px}.sg b{color:#db2777}
 .rs .sg button{margin:0;background:var(--card);color:var(--fg);border:2px solid var(--line);padding:14px 4px;opacity:1}.rs .sg button.on{background:linear-gradient(135deg,#15803d,#22c55e);border-color:#15803d;color:#fff}
 .rs .savepay{margin-top:12px;font-size:16px;padding:14px}
+.ctabs{display:flex;gap:6px;margin-top:10px}.ctabs button{font-size:13px;padding:10px 2px}.ctabs .on{background:var(--c);border-color:var(--c);color:#fff}.pdf.yt{background:#dc2626}
+.mk{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}.mk div{border:2px solid var(--c);border-radius:10px;padding:8px 2px;text-align:center;font-size:13px}.mk b{display:block;font-size:22px}
+.avg{background:var(--c);color:#fff;border-radius:10px;padding:12px;font-weight:700;text-align:center}.need{border-left:5px solid var(--c);padding:6px 10px;margin:6px 0;font-weight:600}
 </style>
 <div id="gate" class="e"><div><img src="icon-192.png" alt=""><h2>Aluminium 13</h2><p>Student Login</p>
 <input id="sname" placeholder="Your name" autocomplete="name"><input id="sid" placeholder="Student ID (e.g. CH23000)" autocapitalize="characters" autocomplete="username"><button id="go">Log in</button><p id="gerr"></p></div></div>
@@ -147,6 +150,30 @@ function cls(){const P=panels[1];P.textContent='';el('h3','Class Routine — Roo
 S.cls.forEach((row,i)=>{const r=el('tr',null,t);el('th',DAYS[i],r);row.forEach((v,j)=>{const d=el('td',null,r),paint=x=>{d.style.background=CC[x.slice(0,4)]||'';d.style.color=CC[x.slice(0,4)]?'#111':''};paint(v);
 if(EDIT){const n=el('input',null,d);n.value=v;n.oninput=()=>{row[j]=n.value;paint(n.value);draw()}}else d.textContent=v})})}
 const COURSES=['Applications of Spectroscopic Methods in Chemical Analysis','Biophysical Chemistry','Electrode Process and Statistical Thermodynamics','Environmental Chemistry','Green Chemistry','Theoretical Organic Chemistry','Chemistry of Natural Products','Identification of Organic Compounds (Laboratory)','Chemistry Research Methodology','Others','Semester Questions','CT Questions'],opened=new Set();
+const openTab={},nk=v=>v.replace(/[\s-]/g,'').toUpperCase();
+function tabs(d,n,name){const bar=el('div'),panes=[el('div'),el('div'),el('div')];bar.className='ctabs';
+[...d.children].slice(1).forEach(x=>panes[0].append(x));d.append(bar,...panes);
+['📄 PDF','▶ YouTube','📊 CT Marks'].forEach((t,i)=>{const b=el('button',t,bar);const show=()=>{openTab[n]=i;panes.forEach((p,j)=>{p.hidden=j!=i;bar.children[j].className=j==i?'on':''})};b.onclick=show;if(i==(openTab[n]||0))queueMicrotask(show)});
+videos(panes[1],name);marks(panes[2],n)}
+function videos(P,name){P.textContent='';const list=(S.yt=S.yt||[]),mine=list.filter(r=>r.c===name);if(!mine.length)el('p','No class video yet.',P);
+mine.forEach(r=>{const c=el('div',null,P);c.className='r';if(EDIT){[['t','Class title'],['u','YouTube link']].forEach(([f,label])=>{const x=el('input',null,c);x.className='w';x.placeholder=label;x.value=r[f]||'';x.oninput=()=>{r[f]=x.value;draw()}});
+const x=el('button','✕ Delete',c);x.className='w';x.onclick=()=>{list.splice(list.indexOf(r),1);videos(P,name);draw()}}else el('div',r.t||'Class video',c).className='w';
+if(/^https:\/\/(www\.|m\.)?(youtube\.com|youtu\.be)\//.test(r.u||'')){const a=el('a','▶ Watch on YouTube',c);a.href=r.u;a.target='_blank';a.rel='noopener';a.className='w pdf yt'}});
+if(EDIT){const b=el('button','+ Add YouTube link',P);b.onclick=()=>{list.push({c:name,t:'',u:''});videos(P,name);draw()}}}
+async function ghMarks(){const r=await gh('/contents/marks.json');if(r.status==404)return{all:{}};if(!r.ok)throw r.status;const j=await r.json();return{all:JSON.parse(atob(j.content.replace(/\n/g,''))),sha:j.sha}}
+function marks(P,n){const q=el('input',null,P);q.placeholder='Your student ID';const b=el('button','🔍 Show my CT marks',P),out=el('div',null,P);
+b.onclick=async()=>{out.textContent='';const id=nk(q.value);let me='';try{me=localStorage.getItem('sid')||''}catch(e){}
+if(!id||(!admin()&&id!==me))return el('p','You can only check your own ID'+(me?' ('+me+')':'')+'.',out);
+let all={};try{if(admin())all=(await ghMarks()).all;else{const r=await fetch('marks.json',{cache:'no-store'});if(r.ok)all=await r.json()}}catch(e){return el('p','Could not load. Check your connection.',out)}
+const m=(all[n]||{})[id];const got=(m||[]).filter(v=>typeof v==='number');if(!got.length)return el('p','No CT mark added yet.',out);
+const g=el('div',null,out);g.className='mk';['1st','2nd','3rd','4th'].forEach((t,i)=>{const c=el('div',t+' CT',g);el('b',typeof m[i]==='number'?m[i]:'—',c)});
+const avg=got.reduce((a,v)=>a+v,0)/got.length,f=v=>+v.toFixed(2);el('p',`Average CT mark: ${f(avg)}`,out).className='avg';
+[40,70,80].forEach(t=>el('p',avg>=t?`🎯 ${t}: reached`:`🎯 For ${t}: need ${f(t-avg)} more marks`,out).className='need')};
+if(!admin())return;const box=el('div',null,P);box.className='pc';el('b','➕ Add CT marks (admin)',box);const s=el('select',null,box);[1,2,3,4].forEach(i=>s.add(new Option('CT '+i,i-1)));
+const t=el('textarea',null,box);t.rows=6;t.placeholder='One student per line: ID mark\nCH23074 18\nCH23003 15.5';const sv=el('button','💾 Save marks',box),msg=el('p',null,box);
+sv.onclick=async()=>{const rows=[],bad=[];t.value.split('\n').filter(l=>l.trim()).forEach(l=>{const x=l.trim().match(/^(CH\d{5})[\s,|:=]+(\d+(\.\d+)?|-)$/i);x?rows.push([x[1].toUpperCase(),x[2]==='-'?null:+x[2]]):bad.push(l)});
+if(bad.length)return msg.textContent='Not saved. Check this line: '+bad[0];if(!rows.length)return;sv.disabled=true;msg.textContent='Saving…';
+try{const r=await ghMarks(),c=r.all[n]=r.all[n]||{};rows.forEach(([id,v])=>{c[id]=c[id]||[null,null,null,null];c[id][+s.value]=v});await put('marks.json',btoa(JSON.stringify(r.all)),r.sha);msg.textContent=`✅ Saved ${rows.length} student(s). Visible in a few minutes.`;t.value=''}catch(e){msg.textContent='Not saved (error '+e+')'}sv.disabled=false}}
 function courses(){const P=panels[5];P.textContent='';COURSES.forEach((name,n)=>{
 const mine=S.lib.filter(r=>n!==9?r.c===name:!COURSES.some((x,j)=>j!==9&&x===r.c)),d=el('details',null,P);d.className='course';d.open=opened.has(n);d.ontoggle=()=>{d.open?opened.add(n):opened.delete(n)};
 d.style.setProperty('--c',['#1d4ed8','#047857','#b45309','#4d7c0f','#15803d','#7e22ce','#be185d','#b91c1c','#0e7490','#475569','#9a3412','#4338ca'][n]);const h=el('summary',null,d);el('b',n+1,h);el('span',name,h);el('i',mine.length,h);
@@ -159,7 +186,8 @@ const gd=r.u.match(/^https:\/\/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?id
 if(gd){const dl=el('a','⬇ Save for offline',c);dl.href='https://drive.google.com/uc?export=download&id='+gd[1];dl.target='_blank';dl.rel='noopener';dl.className='w pdf'}
 else if(r.u.startsWith('https://ch23074-jpg.github.io/')){const dl=el('a','⬇ Save for offline',c);dl.href=r.u;dl.download=(r.t||'note').replace(/[\\/:*?"<>|]/g,'-')+'.pdf';dl.className='w pdf'}}});
 if(EDIT){const l=el('label','Upload a PDF: ',d),f=el('input',null,l);f.type='file';f.accept='application/pdf';f.onchange=()=>upload(f.files[0],u=>{S.lib.push({c:name,t:f.files[0].name.replace(/\.pdf$/i,''),u});courses();draw()});
-const b=el('button','+ Add a link',d);b.onclick=()=>{S.lib.push({c:name,t:'',u:''});courses();draw()}}})}
+const b=el('button','+ Add a link',d);b.onclick=()=>{S.lib.push({c:name,t:'',u:''});courses();draw()}}
+if(n<9)tabs(d,n,name)})}
 const PAID={"CH23003":"567","CH23005":"","CH23007":"","CH23008":"6","CH23011":"7","CH23012":"7","CH23013":"67","CH23014":"","CH23015":"","CH23020":"","CH23021":"","CH23022":"67","CH23025":"67","CH23026":"","CH23027":"","CH23028":"67","CH23033":"67","CH23035":"12345","CH23039":"5678","CH23040":"","CH23041":"67","CH23042":"67","CH23043":"234567","CH23044":"67","CH23045":"567","CH23047":"","CH23048":"567","CH23049":"6","CH23051":"67","CH23052":"5","CH23053":"","CH23059":"","CH23062":"67","CH23063":"67","CH23068":"567","CH23072":"67","CH23073":"67","CH23074":"","CH22005":"12345","CH22026":"67","CH22030":"567","CH22047":"7","CH22048":"567","CH22057":"567"};
 const admin=()=>EDIT&&!!localStorage.getItem('ghkey'),SEMS=['1-1','1-2','2-1','2-2','3-1','3-2','4-1','4-2'],ORD=['1st','2nd','3rd','4th'];
 async function latest(){const r=await gh('/contents/paid.json');if(r.status==404)return{all:{...PAID}};if(!r.ok)throw r.status;const j=await r.json();return{all:JSON.parse(atob(j.content.replace(/\n/g,''))),sha:j.sha}}
