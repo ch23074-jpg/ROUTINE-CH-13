@@ -104,6 +104,7 @@ main>#edit,main>#share,main>#logout{width:calc(33.333% - 5px);display:inline-blo
 .ev{color:#fff;border-radius:16px;padding:22px 16px;margin:12px 0;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.2)}.ev b{display:block;font-size:22px}.ev span{opacity:.85}
 .nimg{border:3px solid #dc2626;border-radius:14px;padding:8px;background:var(--card)}.nimg>b{display:block;padding:6px}.nimg img{width:100%;border-radius:8px;display:block}.days button.sel{background:#1f3864;color:#fff}
 section.notices:not([hidden]){display:flex;flex-direction:column}.nbox{order:9;margin-top:16px}
+.adm{flex-wrap:wrap}.adm button{width:auto;flex:1}
 </style>
 <div id="gate" class="e"><div><img src="icon-192.png" alt=""><h2>Aluminium 13</h2><p>Student Login</p>
 <input id="sname" placeholder="Your name" autocomplete="name"><input id="sid" placeholder="Student ID (e.g. CH23000)" autocapitalize="characters" autocomplete="username"><button id="go">Log in</button><p id="gerr"></p></div></div>
@@ -116,8 +117,8 @@ set('blk','');const send=()=>{g.hidden=true};
 const id=get('sid'),name=get('sname');
 if(ok(id)&&name){g.hidden=true;i.value=id;n.value=name;if(get('blk'))out();send(name,id)}else{i.value=id}
 const welcome=()=>{const w=document.createElement('div');w.id='wel';w.innerHTML='<img src="icon-512.png" alt=""><h1>Hello Aluminium 13 Batch!</h1><p>Welcome to our app</p><small>Tap to skip</small>';document.body.append(w);
-const end=()=>{try{speechSynthesis.cancel()}catch(e){}w.remove()};w.onclick=end;setTimeout(end,6000);
-try{const u=new SpeechSynthesisUtterance('Hello Aluminium thirteen batch! Welcome to our app.');u.lang='en-US';u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}};
+const end=()=>{w.remove()};w.onclick=end;setTimeout(end,6000);
+try{const ac=new (window.AudioContext||window.webkitAudioContext)();[523,659,784,1047,784,880,1047,1319].forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.22,len=i==7?1.8:.6;o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.25,t+.03);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+len)})}catch(e){}};
 document.getElementById('go').onclick=()=>{const v=i.value.replace(/[\s-]/g,'').toUpperCase(),m=n.value.trim();
 if(!m){err.textContent='Enter your name.';return}if(!ok(v)){err.textContent='This ID is not approved.';return}
 set('sid',v);set('sname',m);if(!get('blk'))welcome();if(!get('blk'))g.hidden=true;send(m,v)}})();
@@ -171,12 +172,14 @@ const hd=el('div',null,out);hd.className='dhead';el('b',when,hd);if(today)el('sp
 const i=[6,0,1,2,3].indexOf(w),list=i<0?[]:S.cls[i].map((v,j)=>({v,j})).filter(x=>x.v.trim());
 if(!list.length)el('p','No class on this day 🎉',out);
 const lines=[];
-list.forEach(({v,j},n)=>{const k=key+'|'+j,off=!!S.cx[k],time=S.tm[k]||times[j],[code,...who]=v.trim().split(/\s+/),label=today?'Cancelled for today':'Cancelled for '+d.toLocaleDateString('en-GB',{day:'numeric',month:'long'});
-const c=el('div',null,out);c.className='cl'+(off?' off':'');const body=el('div',null,c);el('b','🕘 '+time+(S.tm[k]?' (changed)':''),body);el('strong',`Course ${code} · ${who.join(' ')}`,body);el('span','🏫 Room '+room,body);
+list.forEach(({v,j},n)=>{const k=key+'|'+j,off=!!S.cx[k],time=S.tm[k]||times[j],[code,...who]=v.trim().split(/\s+/),rm=(S.rm||{})[k]||room,tc=(S.tc||{})[k]||who.join(' '),label=today?'Cancelled for today':'Cancelled for '+d.toLocaleDateString('en-GB',{day:'numeric',month:'long'});
+const c=el('div',null,out);c.className='cl'+(off?' off':'');const body=el('div',null,c);el('b','🕘 '+time+(S.tm[k]?' (changed)':''),body);el('strong',`Course ${code} · ${tc}`,body);el('span','🏫 Room '+rm,body);
 if(off)el('em','❌ '+label,c);
-lines.push(`🔹 CLASS ${n+1}${off?'  ❌ CANCELLED':''}`,`🕘 Time : ${time}${S.tm[k]?' (new time)':''}`,`📘 Course : ${code}`,`👨‍🏫 Teacher : ${who.join(' ')}`,`🏫 Room : ${room}`,'');
+lines.push(`🔹 CLASS ${n+1}${off?'  ❌ CANCELLED':''}`,`🕘 Time : ${time}${S.tm[k]?' (new time)':''}`,`📘 Course : ${code}`,`👨‍🏫 Teacher : ${tc}`,`🏫 Room : ${rm}`,'');
 if(boss){const row=el('div',null,c);row.className='adm';const x=el('button',off?'↩ Restore class':'❌ Cancel class',row);x.onclick=()=>{off?delete S.cx[k]:S.cx[k]=1;draw();show(w)};
-const t=el('button','✏️ Change time',row);t.onclick=()=>{const nt=prompt('New time for this date only (leave empty to reset)',time);if(nt===null)return;nt.trim()&&nt.trim()!==times[j]?S.tm[k]=nt.trim():delete S.tm[k];draw();show(w)}}});
+const edit=(label,map,cur,base)=>{const b=el('button',label,row);b.onclick=()=>{const nv=prompt(label+' — this date only (empty = reset)',cur);if(nv===null)return;const m=S[map]||(S[map]={});nv.trim()&&nv.trim()!==base?m[k]=nv.trim():delete m[k];draw();show(w)}};
+edit('🕘 Time','tm',time,times[j]);edit('👨‍🏫 Teacher','tc',tc,who.join(' '));edit('🏫 Room','rm',rm,room)}});
+
 const cts=S.ct.filter(r=>r.d===key);
 if(cts.length||boss)el('h3','📝 Class Test (CT)',out);
 cts.forEach(r=>{const c=el('div',null,out);c.className='cl ct';if(boss){[['t','Teacher (Sir / Madam)'],['c','CT topic'],['h','Time'],['rm','Room']].forEach(([f,l])=>{const x=el('input',null,c);x.placeholder=l;x.setAttribute('aria-label',l);x.value=r[f]||'';x.oninput=()=>{r[f]=x.value;draw()}});
@@ -192,7 +195,7 @@ el('small','Send opens the Messenger group with the message copied. Press and ho
 if(boss)el('small','After a change, tap Publish for everyone.',out)};
 ['Today','Saturday','Sunday','Monday','Tuesday','Wednesday'].forEach(n=>{const b=el('button',n,chips);b.onclick=()=>{q.value=n;show(which(n))}});
 q.oninput=()=>show(which(q.value));show(new Date().getDay());
-el('h3','Weekly routine — Room '+room,P);const wr=el('div',null,P);wr.className='sc';const tb=el('table',null,wr),h=el('tr',null,tb);el('th','Day',h);
+el('h3','Weekly routine — Room '+room,P);if(boss){const ri=el('input',null,P);ri.value=room;ri.setAttribute('aria-label','Room for all classes');ri.onchange=()=>{S.room=ri.value.trim();draw();cls()}}const wr=el('div',null,P);wr.className='sc';const tb=el('table',null,wr),h=el('tr',null,tb);el('th','Day',h);
 times.forEach((v,j)=>{const th=el('th',boss?null:v,h);if(boss){const x=el('input',null,th);x.value=v;x.setAttribute('aria-label','Class time');x.onchange=()=>{times[j]=x.value;draw();cls()}}});
 S.cls.forEach((row,i)=>{const r=el('tr',null,tb);el('th',DAYS[i],r);row.forEach((v,j)=>{const d=el('td',null,r),paint=x=>{d.style.background=CC[x.slice(0,4)]||'';d.style.color=CC[x.slice(0,4)]?'#111':''};paint(v);
 if(boss){const x=el('input',null,d);x.value=v;x.oninput=()=>{row[j]=x.value;paint(x.value);draw()}}else d.textContent=v})})
