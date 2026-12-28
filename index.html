@@ -95,6 +95,13 @@ summary{padding:10px 0;opacity:.7;cursor:pointer}
 .cl.off{border-color:#dc2626}.cl.off>div:first-child{position:relative;opacity:.55}.cl.off>div:first-child::after{content:"";position:absolute;inset:0;background:linear-gradient(to top right,transparent calc(50% - 2px),#dc2626 50%,transparent calc(50% + 2px)),linear-gradient(to bottom right,transparent calc(50% - 2px),#dc2626 50%,transparent calc(50% + 2px))}
 .cl em{display:block;margin-top:6px;color:#dc2626;font-weight:700;font-size:13px}.adm{display:flex;gap:6px;margin-top:8px}.copy{margin-top:6px;padding:13px;background:#15803d;color:#fff;border:0}
 .cl.ct{border-left-color:#f59e0b}.cl.ct input,.cl.ct button{margin-top:6px}.adm .copy.send{background:#0a66ff}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}nav button{border-radius:12px;padding:10px 2px;font-size:13px}
+.seg{display:flex;gap:6px;background:var(--card);padding:5px;border-radius:14px;margin:12px 0}.seg button{border:0}.seg .on{background:#1f3864;color:#fff}
+.wk{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0 12px 8px;margin:12px 0;overflow:hidden}.wk h4{margin:0 -12px 6px;padding:10px 14px;background:#1f3864;color:#fff;font-size:16px}
+.wk>div{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}.wk>div:last-child{border:0}.wk b{width:104px;flex:none}.wk span{flex:1;border-radius:8px;padding:8px 10px;font-weight:600}
+main>#edit,main>#share,main>#logout{width:calc(33.333% - 5px);display:inline-block;margin:16px 2px 0;padding:10px 2px;font-size:13px;vertical-align:top}
+#fee{padding:10px;font-size:14px}h3{font-size:16px;margin:18px 0 8px}
+.ev{color:#fff;border-radius:16px;padding:22px 16px;margin:12px 0;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.2)}.ev b{display:block;font-size:22px}.ev span{opacity:.85}
 </style>
 <div id="gate" class="e"><div><img src="icon-192.png" alt=""><h2>Aluminium 13</h2><p>Student Login</p>
 <input id="sname" placeholder="Your name" autocomplete="name"><input id="sid" placeholder="Student ID (e.g. CH23000)" autocapitalize="characters" autocomplete="username"><button id="go">Log in</button><p id="gerr"></p></div></div>
@@ -186,7 +193,19 @@ q.oninput=()=>show(which(q.value));show(new Date().getDay());
 el('h3','Weekly routine — Room '+room,P);const wr=el('div',null,P);wr.className='sc';const tb=el('table',null,wr),h=el('tr',null,tb);el('th','Day',h);
 times.forEach((v,j)=>{const th=el('th',boss?null:v,h);if(boss){const x=el('input',null,th);x.value=v;x.setAttribute('aria-label','Class time');x.onchange=()=>{times[j]=x.value;draw();cls()}}});
 S.cls.forEach((row,i)=>{const r=el('tr',null,tb);el('th',DAYS[i],r);row.forEach((v,j)=>{const d=el('td',null,r),paint=x=>{d.style.background=CC[x.slice(0,4)]||'';d.style.color=CC[x.slice(0,4)]?'#111':''};paint(v);
-if(boss){const x=el('input',null,d);x.value=v;x.oninput=()=>{row[j]=x.value;paint(x.value);draw()}}else d.textContent=v})})}
+if(boss){const x=el('input',null,d);x.value=v;x.oninput=()=>{row[j]=x.value;paint(x.value);draw()}}else d.textContent=v})})
+tidyClass()}
+let clsView=0;
+function tidyClass(){const P=panels[1],kids=[...P.children],cut=kids.findIndex(x=>x.tagName==='H3'&&x.textContent.startsWith('Weekly routine'));if(cut<0)return;
+const boss=admin(),times=S.times||TIMES,room=S.room||'CHEM401',bar=el('div'),day=el('div'),week=el('div');bar.className='seg';
+kids.slice(0,cut).forEach(x=>{if(!(x.tagName==='H3'&&x.textContent.includes('by day')))day.append(x)});
+if(boss)kids.slice(cut).forEach(x=>week.append(x));else{kids.slice(cut).forEach(x=>x.remove());el('p','🏫 Room '+room,week);
+S.cls.forEach((row,i)=>{const list=row.map((v,j)=>[v.trim(),times[j]]).filter(x=>x[0]);const card=el('div',null,week);card.className='wk';el('h4',DAYS[i],card);
+if(!list.length)el('p','No class',card);list.forEach(([v,t])=>{const [code,...who]=v.split(/\s+/),r=el('div',null,card);el('b',t,r);const s=el('span',`${code} · ${who.join(' ')}`,r);s.style.background=CC[code]||'transparent';if(CC[code])s.style.color='#111'})})}
+P.append(bar,day,week);
+['📅 Day schedule','🗓 Weekly routine'].forEach((t,i)=>{const b=el('button',t,bar);const show=()=>{clsView=i;day.hidden=i!==0;week.hidden=i!==1;[...bar.children].forEach((x,j)=>x.className=j===i?'on':'')};b.onclick=show});
+bar.children[clsView].click()}
+
 const COURSES=['Applications of Spectroscopic Methods in Chemical Analysis','Biophysical Chemistry','Electrode Process and Statistical Thermodynamics','Environmental Chemistry','Green Chemistry','Theoretical Organic Chemistry','Chemistry of Natural Products','Identification of Organic Compounds (Laboratory)','Chemistry Research Methodology','Others','Semester Questions','CT Questions'],opened=new Set();
 const openTab={},nk=v=>v.replace(/[\s-]/g,'').toUpperCase();
 function tabs(d,n,name){const bar=el('div'),panes=[el('div'),el('div'),el('div')];bar.className='ctabs';
@@ -259,9 +278,10 @@ if(E){const x=el('button','✕ Delete',c);x.onclick=()=>{S[k].splice(n,1);list(k
 if(E){if(k=='lib'){const l=el('label','Upload a PDF: ',P),f=el('input',null,l);f.type='file';f.accept='application/pdf';f.onchange=()=>upload(f.files[0],u=>{S.lib.push({c:'',t:f.files[0].name.replace(/\.pdf$/i,''),u});list(k,i);draw()})}
 if(k=='gal'){const l=el('label','Upload photos / short videos: ',P),f=el('input',null,l);f.type='file';f.accept='image/*,video/mp4';f.multiple=true;f.onchange=()=>media([...f.files])}
 const x=el('button','+ Add new',P);x.onclick=()=>{S[k].push({d:'',t:'',a:'',b:''});list(k,i);draw()}}}
+function events(){const P=panels[3];P.textContent='';[['🚌 Tour','#0e7490'],['🎉 Rag Program','#be185d']].forEach(([t,col])=>{const c=el('div',null,P);c.className='ev';c.style.background=col;el('b',t,c);el('span','Details coming soon',c)})}
 function extra(){const main=document.querySelector('main'),nav=el('nav');const bar=el('div');bar.className='sem';[1,2].forEach(n=>{const a=el('a',`4th Year · ${n==1?'1st':'2nd'} Semester`,bar);a.href='?sem='+n+(EDIT?'&edit':'');if(n==SEM)a.className='on'});const stick=el('div');stick.className='stick';stick.append($('tick'),nav);main.querySelector('header').after(bar,stick);
-panels=['Routine','Class','Notice','Collection','Rasayan Sangsad','Notes & Books','Gallery'].map((name,i)=>{const b=el('button',name,nav),p=el('section');$('msg').before(p);p.hidden=i>0;if(!i)b.className='on';b.onclick=()=>{panels.forEach((q,j)=>{q.hidden=j!=i;nav.children[j].className=j==i?'on':''})};return p});
-panels[0].append(document.getElementById('editor'),$('c'),$('save').parentNode);document.getElementById('editor').hidden=!admin();cls();list('notices',2);list('fee',3);list('soc',4);list('lib',5);list('gal',6)}
+panels=['📋 Routine','🏫 Class','📢 Notice','🎯 Events','🧪 Sangsad','📚 Materials','🖼️ Gallery'].map((name,i)=>{const b=el('button',name,nav),p=el('section');$('msg').before(p);p.hidden=i>0;if(!i)b.className='on';b.onclick=()=>{panels.forEach((q,j)=>{q.hidden=j!=i;nav.children[j].className=j==i?'on':''})};return p});
+panels[0].append(document.getElementById('editor'),$('c'),$('save').parentNode);document.getElementById('editor').hidden=!admin();cls();list('notices',2);events();list('soc',4);list('lib',5);list('gal',6)}
 function form(){for(const k in F){$(k).textContent='';S[k].forEach((r,i)=>{const box=document.createElement('div');box.className='r';
 for(const [p,type] of F[k]){const e=document.createElement(type=='status'?'select':'input');
 if(type=='status')['Upcoming','Done'].forEach(o=>e.add(new Option(o)));else{e.type=type=='date'?'date':'text';if(type!='date')e.placeholder=type}
