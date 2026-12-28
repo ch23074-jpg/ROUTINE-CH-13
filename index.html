@@ -95,6 +95,7 @@ summary{padding:10px 0;opacity:.7;cursor:pointer}
 .cl{position:relative;background:var(--card);border:1px solid var(--line);border-left:6px solid #2563eb;border-radius:12px;padding:12px;margin:10px 0}.cl b,.cl strong,.cl span{display:block}.cl b{font-size:18px}
 .cl.off{border-color:#dc2626}.cl.off>div:first-child{position:relative;opacity:.55}.cl.off>div:first-child::after{content:"";position:absolute;inset:0;background:linear-gradient(to top right,transparent calc(50% - 2px),#dc2626 50%,transparent calc(50% + 2px)),linear-gradient(to bottom right,transparent calc(50% - 2px),#dc2626 50%,transparent calc(50% + 2px))}
 .cl em{display:block;margin-top:6px;color:#dc2626;font-weight:700;font-size:13px}.adm{display:flex;gap:6px;margin-top:8px}.copy{margin-top:6px;padding:13px;background:#15803d;color:#fff;border:0}
+.cl.ct{border-left-color:#f59e0b}.cl.ct input,.cl.ct button{margin-top:6px}.adm .copy.send{background:#0a66ff}
 </style>
 <div id="gate" class="e"><div><img src="icon-192.png" alt=""><h2>Aluminium 13</h2><p>Student Login</p>
 <input id="sname" placeholder="Your name" autocomplete="name"><input id="sid" placeholder="Student ID (e.g. CH23000)" autocapitalize="characters" autocomplete="username"><button id="go">Log in</button><p id="gerr"></p></div></div>
@@ -161,14 +162,25 @@ const key=d.toLocaleDateString('en-CA'),today=key===new Date().toLocaleDateStrin
 const hd=el('div',null,out);hd.className='dhead';el('b',when,hd);if(today)el('span','Today',hd);
 const i=[6,0,1,2,3].indexOf(w),list=i<0?[]:S.cls[i].map((v,j)=>({v,j})).filter(x=>x.v.trim());
 if(!list.length)el('p','No class on this day 🎉',out);
-const lines=[`📚 Class Schedule — ${when}`,`4th Year ${SEM==2?'2nd':'1st'} Semester · Aluminium 13`,''];
+const lines=[];
 list.forEach(({v,j},n)=>{const k=key+'|'+j,off=!!S.cx[k],time=S.tm[k]||times[j],[code,...who]=v.trim().split(/\s+/),label=today?'Cancelled for today':'Cancelled for '+d.toLocaleDateString('en-GB',{day:'numeric',month:'long'});
 const c=el('div',null,out);c.className='cl'+(off?' off':'');const body=el('div',null,c);el('b','🕘 '+time+(S.tm[k]?' (changed)':''),body);el('strong',`Course ${code} · ${who.join(' ')}`,body);el('span','🏫 Room '+room,body);
 if(off)el('em','❌ '+label,c);
-lines.push(`${n+1}. ${time}${S.tm[k]?' (new time)':''}`,`   Course ${code} — ${who.join(' ')} — Room ${room}`);if(off)lines.push(`   ❌ ${label.toUpperCase()}`);
+lines.push(`🔹 CLASS ${n+1}${off?'  ❌ CANCELLED':''}`,`🕘 Time : ${time}${S.tm[k]?' (new time)':''}`,`📘 Course : ${code}`,`👨‍🏫 Teacher : ${who.join(' ')}`,`🏫 Room : ${room}`,'');
 if(boss){const row=el('div',null,c);row.className='adm';const x=el('button',off?'↩ Restore class':'❌ Cancel class',row);x.onclick=()=>{off?delete S.cx[k]:S.cx[k]=1;draw();show(w)};
 const t=el('button','✏️ Change time',row);t.onclick=()=>{const nt=prompt('New time for this date only (leave empty to reset)',time);if(nt===null)return;nt.trim()&&nt.trim()!==times[j]?S.tm[k]=nt.trim():delete S.tm[k];draw();show(w)}}});
-if(list.length){const cp=el('button','📋 Copy for Messenger',out);cp.className='copy';cp.onclick=async()=>{const text=lines.join('\n');try{await navigator.clipboard.writeText(text)}catch(e){const a=el('textarea',null,document.body);a.value=text;a.select();document.execCommand('copy');a.remove()}cp.textContent='✅ Copied. Paste it in the group.'}}
+const cts=S.ct.filter(r=>r.d===key);
+if(cts.length||boss)el('h3','📝 Class Test (CT)',out);
+cts.forEach(r=>{const c=el('div',null,out);c.className='cl ct';if(boss){[['t','Teacher (Sir / Madam)'],['c','CT topic'],['h','Time'],['rm','Room']].forEach(([f,l])=>{const x=el('input',null,c);x.placeholder=l;x.setAttribute('aria-label',l);x.value=r[f]||'';x.oninput=()=>{r[f]=x.value;draw()}});
+const x=el('button','✕ Delete CT',c);x.onclick=()=>{if(confirm('Delete this CT?')){S.ct.splice(S.ct.indexOf(r),1);draw();show(w)}}}
+else{el('b','🕘 '+(r.h||'Time to be announced'),c);el('strong',`${r.t} · ${r.c||'Topic to be announced'}`,c);el('span','🏫 Room '+(r.rm||room),c)}});
+if(boss){const add=el('button','+ Add CT on this date',out);add.onclick=()=>{S.ct.push({d:key,t:'',c:'',s:'Upcoming',h:'',rm:room});draw();show(w)};
+const message=()=>['📢 CLASS NOTICE',`📅 ${when}`,`🎓 4th Year ${SEM==2?'2nd':'1st'} Semester · Aluminium 13`,'━━━━━━━━━━━━━━','',...(lines.length?lines:['No class today.','']),
+...S.ct.filter(r=>r.d===key).flatMap(r=>['📝 CLASS TEST (CT)',`👨‍🏫 Teacher : ${r.t||'-'}`,`📖 Topic : ${r.c||'-'}`,`🕘 Time : ${r.h||'-'}`,`🏫 Room : ${r.rm||room}`,'']),'Please be on time. Thank you.'].join('\n');
+const copy=async()=>{const text=message();try{await navigator.clipboard.writeText(text)}catch(e){const a=el('textarea',null,document.body);a.value=text;a.select();document.execCommand('copy');a.remove()}};
+const bar=el('div',null,out);bar.className='adm';const cp=el('button','📋 Copy',bar);cp.className='copy';cp.onclick=async()=>{await copy();cp.textContent='✅ Copied'};
+const sd=el('button','📨 Send to group',bar);sd.className='copy send';sd.onclick=()=>{copy();window.open(document.getElementById('msgr').href,'_blank','noopener')};
+el('small','Send opens the Messenger group with the message copied. Press and hold the message box, Paste, then send. ',out)}
 if(boss)el('small','After a change, tap Publish for everyone.',out)};
 ['Today','Saturday','Sunday','Monday','Tuesday','Wednesday'].forEach(n=>{const b=el('button',n,chips);b.onclick=()=>{q.value=n;show(which(n))}});
 q.oninput=()=>show(which(q.value));show(new Date().getDay());
