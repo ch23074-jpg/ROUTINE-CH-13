@@ -107,6 +107,8 @@ section.notices:not([hidden]){display:flex;flex-direction:column}.nbox{order:9;m
 .adm{flex-wrap:wrap}.adm button{width:auto;flex:1}
 #tour{position:fixed;inset:0;z-index:900;overflow:auto;background:var(--bg);padding:16px}#tour>div{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}#tour>div button{background:#1f3864;color:#fff;border:0;padding:14px 6px}#tour p{background:var(--card);border-radius:14px;padding:16px;font-size:17px;line-height:1.7}
 main>#tourbtn{margin-top:16px;padding:12px;background:#7c3aed;color:#fff;border:0}
+.gr{display:grid;grid-template-columns:52px 1fr 1.6fr;gap:6px;align-items:center;margin:6px 0}.res{background:linear-gradient(135deg,#1f3864,#2563eb);color:#fff;border-radius:14px;padding:16px;text-align:center;font-size:22px;font-weight:700}
+#cd{max-height:120px;overflow:auto}#cd>div{display:flex;align-items:center;gap:10px;margin-top:6px;background:var(--card);border:2px solid #dc2626;border-radius:12px;padding:6px 8px}#cd b{flex:none;background:#dc2626;color:#fff;border-radius:9px;padding:8px 10px}#cd span{font-size:13px}
 </style>
 <div id="gate" class="e"><div><img src="icon-192.png" alt=""><h2>Aluminium 13</h2><p>Student Login</p>
 <input id="sname" placeholder="Your name" autocomplete="name"><input id="sid" placeholder="Student ID (e.g. CH23000)" autocapitalize="characters" autocomplete="username"><button id="go">Log in</button><p id="gerr"></p></div></div>
@@ -301,10 +303,27 @@ const c=el('div',null,box);c.className='nimg';el('b',`${cur===newest[0]?'🆕 La
 const a=el('a',null,c);a.href=cur.u;a.target='_blank';a.rel='noopener';const m=el('img',null,a);m.src=cur.u;m.alt=cur.t||'Official notice';m.onerror=()=>{if(!m.nextSibling)el('p','The photo is not ready yet. Please reopen in a few minutes.',a)};
 if(admin()){const x=el('button','✕ Delete this notice',c);x.onclick=async()=>{if(!confirm('Delete this notice?'))return;list.splice(list.indexOf(cur),1);pickN=null;draw();show();await publish()}}
 if(newest.length>1){el('h3','🗂️ Older notices',box);const g=el('div',null,box);g.className='days';newest.forEach(n=>{const b=el('button',`${date(n.d)}${n.t?' · '+n.t:''}`,g);if(n===cur)b.className='sel';b.onclick=()=>{pickN=n;show();box.scrollIntoView()}})}};show()}
+function cgpa(){const P=panels[7];P.textContent='';const G=[['A+ (80+)',4],['A (75-79)',3.75],['A- (70-74)',3.5],['B+ (65-69)',3.25],['B (60-64)',3],['B- (55-59)',2.75],['C+ (50-54)',2.5],['C (45-49)',2.25],['D (40-44)',2],['F (<40)',0]];
+let D;try{D=JSON.parse(localStorage.getItem('cgpa'))}catch(e){}
+D=D||{cur:['4101','4102','4103','4104','4105','4106','4107','4109'].map(n=>({n,c:'',g:''})),old:['1-1','1-2','2-1','2-2','3-1','3-2'].map(n=>({n,c:'',g:''}))};
+el('h3','🧮 SGPA — this semester',P);el('small','Enter each course credit and grade. Saved only on this phone.',P);
+const cur=el('div',null,P);el('p',null,P).className='res';const sres=P.lastChild;
+el('h3','🎓 CGPA — previous semesters',P);el('small','Enter total credit and SGPA of each earlier semester.',P);const old=el('div',null,P),cres=el('p',null,P);cres.className='res';
+const calc=()=>{let c=0,p=0,fail=0;D.cur.forEach(r=>{const cr=+r.c;if(cr>0&&r.g!==''){c+=cr;p+=cr*r.g;if(+r.g===0)fail++}});
+sres.textContent=c?`SGPA: ${(p/c).toFixed(2)}  (${c} credits)${fail?' · F in '+fail+' course(s)':''}`:'SGPA: —';
+let tc=c,tp=p,bad=false;D.old.forEach(r=>{const cr=+r.c,g=+r.g;if(cr>0&&r.g!==''){if(g<0||g>4)bad=true;else{tc+=cr;tp+=cr*g}}});
+cres.textContent=bad?'SGPA must be between 0 and 4.':tc?`CGPA: ${(tp/tc).toFixed(2)}  (${tc} credits)`:'CGPA: —';
+try{localStorage.setItem('cgpa',JSON.stringify(D))}catch(e){}};
+const num=(p,r,k,hint)=>{const x=el('input',null,p);x.type='number';x.inputMode='decimal';x.step='0.01';x.min='0';x.placeholder=hint;x.setAttribute('aria-label',r.n+' '+hint);x.value=r[k];x.oninput=()=>{r[k]=x.value;calc()}};
+const rows=()=>{cur.textContent='';D.cur.forEach(r=>{const d=el('div',null,cur);d.className='gr';el('b',r.n,d);num(d,r,'c','Credit');const s=el('select',null,d);s.setAttribute('aria-label',r.n+' grade');s.add(new Option('Grade',''));G.forEach(([t,v])=>s.add(new Option(t,v)));s.value=r.g;s.onchange=()=>{r.g=s.value;calc()}})};
+rows();D.old.forEach(r=>{const d=el('div',null,old);d.className='gr';el('b',r.n,d);num(d,r,'c','Credit');num(d,r,'g','SGPA')});
+const add=el('button','+ Add course',P);P.insertBefore(add,sres);add.onclick=()=>{const n=(prompt('Course name or code')||'').trim();if(n){D.cur.push({n,c:'',g:''});rows();calc()}};
+const clr=el('button','Clear all',P);clr.onclick=()=>{if(confirm('Clear your CGPA entries?')){try{localStorage.removeItem('cgpa')}catch(e){}cgpa()}};
+el('small','UGC grading scale. Please check it against the MBSTU ordinance.',P);calc()}
 function events(){const P=panels[3];P.textContent='';[['🚌 Tour','#0e7490'],['🎉 Rag Program','#be185d']].forEach(([t,col])=>{const c=el('div',null,P);c.className='ev';c.style.background=col;el('b',t,c);el('span','Details coming soon',c)})}
 function extra(){const main=document.querySelector('main'),nav=el('nav');const bar=el('div');bar.className='sem';[1,2].forEach(n=>{const a=el('a',`4th Year · ${n==1?'1st':'2nd'} Semester`,bar);a.href='?sem='+n+(EDIT?'&edit':'');if(n==SEM)a.className='on'});const stick=el('div');stick.className='stick';stick.append($('tick'),nav);main.querySelector('header').after(bar,stick);
-panels=['📋 Routine','🏫 Class','📢 Notice','🎯 Events','🧪 Sangsad','📚 Materials','🖼️ Gallery'].map((name,i)=>{const b=el('button',name,nav),p=el('section');$('msg').before(p);p.hidden=i>0;if(!i)b.className='on';b.onclick=()=>{panels.forEach((q,j)=>{q.hidden=j!=i;nav.children[j].className=j==i?'on':''})};return p});
-panels[0].append(document.getElementById('editor'),$('c'),$('save').parentNode);document.getElementById('editor').hidden=!admin();cls();list('notices',2);events();list('soc',4);list('lib',5);list('gal',6)}
+panels=['📋 Routine','🏫 Class','📢 Notice','🎯 Events','🧪 Sangsad','📚 Materials','🖼️ Gallery','🧮 CGPA'].map((name,i)=>{const b=el('button',name,nav),p=el('section');$('msg').before(p);p.hidden=i>0;if(!i)b.className='on';b.onclick=()=>{panels.forEach((q,j)=>{q.hidden=j!=i;nav.children[j].className=j==i?'on':''})};return p});
+panels[0].append(document.getElementById('editor'),$('c'),$('save').parentNode);document.getElementById('editor').hidden=!admin();cls();list('notices',2);events();list('soc',4);list('lib',5);list('gal',6);cgpa()}
 function form(){for(const k in F){$(k).textContent='';S[k].forEach((r,i)=>{const box=document.createElement('div');box.className='r';
 for(const [p,type] of F[k]){const e=document.createElement(type=='status'?'select':'input');
 if(type=='status')['Upcoming','Done'].forEach(o=>e.add(new Option(o)));else{e.type=type=='date'?'date':'text';if(type!='date')e.placeholder=type}
@@ -337,8 +356,10 @@ const all=[...S.ct.filter(r=>r.s!='Done').map(r=>['📝 CT',r]),...S.as.map(r=>[
 const up=all.filter(([,r])=>r.d===all[0][1].d);
 const auto=$('auto');if(auto){auto.textContent='';el('h3',up.length&&up[0][1].d===now?'📅 Today':'📅 Next date',auto);if(!up.length)el('p','No upcoming CT or assignment.',auto);
 up.forEach(([k,r])=>{const c=el('div',null,auto);c.className='cl ct';el('b',`${k} · ${date(r.d)} (${day(r.d)})${r.d===now?' · TODAY':''}`,c);el('strong',`👨‍🏫 ${r.t||'-'}`,c);el('span',`📖 ${r.c||'Topic to be announced'}`,c);el('span',`🕘 ${r.h||'Time to be announced'}${r.rm?' · 🏫 Room '+r.rm:''}`,c)});el('h3','📢 Other notices',auto)}
+const left=d=>{const n=Math.round((Date.parse(d)-Date.parse(now))/864e5);return n===0?'TODAY':n===1?'Tomorrow':n+' days left'};
+let cd=$('cd');if(!cd){cd=el('div');cd.id='cd';$('tick').after(cd)}cd.textContent='';up.forEach(([k,r])=>{const c=el('div',null,cd);el('b',left(r.d),c);el('span',`${k} · ${r.t}${r.c?' · '+(r.c.length>40?r.c.slice(0,37)+'…':r.c):''} · ${date(r.d)}`,c)});
 const short=t=>t.length>60?t.slice(0,57)+'…':t;
-const items=[...(S.notices||[]).filter(n=>n.t).reverse().map(n=>'📢 '+n.t),...up.map(([k,r])=>`${k}: ${date(r.d)} (${day(r.d)})${r.h?', '+r.h:''} — ${r.t}${r.c?', '+short(r.c):''}`)];
+const items=[...(S.notices||[]).filter(n=>n.t).reverse().map(n=>'📢 '+n.t),...up.map(([k,r])=>`⏳ ${left(r.d)} · ${k}: ${date(r.d)} (${day(r.d)})${r.h?', '+r.h:''} — ${r.t}${r.c?', '+short(r.c):''}`)];
 const box=$('tick'),sp=box.lastElementChild.firstElementChild,text=items.join('     ★     ');
 box.hidden=!text;if(sp.textContent!==text){sp.textContent=text;sp.style.animationDuration=Math.max(12,text.length/6)+'s'}}
 function draw(){ticker();c.width=W;c.height=4000;const h=paint();c.height=h;g.fillStyle='#fff';g.fillRect(0,0,W,h);paint();
@@ -411,5 +432,8 @@ const say=t=>{if(!sy)return false;sy.cancel();const v=sy.getVoices().find(x=>x.l
 document.getElementById('tourbtn').onclick=()=>{const w=document.createElement('div');w.id='tour';const x=document.createElement('button');x.textContent='✕ বন্ধ করো';x.onclick=()=>{sy&&sy.cancel();w.remove()};
 const p=document.createElement('p'),g=document.createElement('div');T.forEach(([n,t])=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{p.textContent=t;if(!say(t))p.textContent+=' (এই ফোনে ভয়েস চলছে না)'};g.append(b)});
 p.textContent='যে কোনো বোতামে চাপো, শুনে ও পড়ে জেনে নাও।';w.append(x,g,p);document.body.append(w)}})();
+</script>
+<script>
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&document.getElementById('cd'))ticker()});
 </script>
 </html>
