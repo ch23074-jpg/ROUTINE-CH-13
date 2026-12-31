@@ -114,6 +114,7 @@ section.notices:not([hidden]){display:flex;flex-direction:column}.nbox{order:9;m
 #cd>div{flex-wrap:wrap}#cd time{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;flex:1}#cd span{order:9;width:100%}#cd button{width:auto;flex:none;border:0;border-radius:50%;background:#fff;font-size:20px;padding:8px 10px}
 #cd>div.urgent button{animation:ring .8s infinite}#cd>div.hot{animation:blink 1s infinite}@keyframes ring{25%{transform:rotate(18deg) scale(1.15)}75%{transform:rotate(-18deg) scale(1.15)}}@keyframes blink{50%{filter:brightness(1.35);box-shadow:0 0 0 5px #ef4444}}@media(prefers-reduced-motion:reduce){#cd>div.urgent button,#cd>div.hot{animation:none}}
 #cd{max-height:230px}
+#done{position:fixed;left:16px;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:30;width:auto;padding:12px 16px;border-radius:999px;background:#dc2626;color:#fff;border:0;box-shadow:0 6px 18px rgba(0,0,0,.35)}
 </style>
 <div id="gate" class="e"><div><img src="icon-192.png" alt=""><h2>Aluminium 13</h2><p>Student Login</p>
 <input id="sname" placeholder="Your name" autocomplete="name"><input id="sid" placeholder="Student ID (e.g. CH23000)" autocapitalize="characters" autocomplete="username"><button id="go">Log in</button><p id="gerr"></p></div></div>
@@ -410,7 +411,8 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 </script>
 <script>
 {const e=document.getElementById('edit'),set=()=>e.hidden=!isCR();set();document.getElementById('go')?.addEventListener('click',set)}
-document.getElementById('edit').onclick=()=>location.href='?edit&sem='+(new URLSearchParams(location.search).get('sem')||1);
+{const q=new URLSearchParams(location.search),on=q.has('edit')&&isCR(),sem=q.get('sem')||1,e=document.getElementById('edit'),go=()=>location.href=on?'?sem='+sem:'?edit&sem='+sem;
+e.onclick=go;if(on){e.textContent='✖ Close edit';const b=document.createElement('button');b.id='done';b.className='e';b.textContent='✖ Close editing';b.onclick=go;document.querySelector('header').after(b)}};
 document.getElementById('share').onclick=async()=>{const url='https://ch23074-jpg.github.io/ROUTINE-CH-13/',b=document.getElementById('share');
 try{if(navigator.share)await navigator.share({title:'Aluminium 13',text:'Chemistry Department – Aluminium 13 app',url});
 else{await navigator.clipboard.writeText(url);b.textContent='Link copied ✓'}}catch(e){if(e.name!=='AbortError')b.textContent=url}};
