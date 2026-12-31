@@ -115,6 +115,7 @@ section.notices:not([hidden]){display:flex;flex-direction:column}.nbox{order:9;m
 #cd>div.urgent button{animation:ring .8s infinite}#cd>div.hot{animation:blink 1s infinite}@keyframes ring{25%{transform:rotate(18deg) scale(1.15)}75%{transform:rotate(-18deg) scale(1.15)}}@keyframes blink{50%{filter:brightness(1.35);box-shadow:0 0 0 5px #ef4444}}@media(prefers-reduced-motion:reduce){#cd>div.urgent button,#cd>div.hot{animation:none}}
 #cd{max-height:230px}
 #done{position:fixed;left:16px;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:30;width:auto;padding:12px 16px;border-radius:999px;background:#dc2626;color:#fff;border:0;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+#ny{position:fixed;inset:0;z-index:2000;background:#050819;color:#fff;text-align:center}#ny canvas{position:absolute;inset:0}#ny>div{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px}#ny h1{font-size:44px;margin:0;color:#fde047;text-shadow:0 0 22px #f59e0b}#ny h2{font-size:26px}#ny button{width:auto;margin-top:26px;padding:13px 28px;border:0;border-radius:999px;background:linear-gradient(120deg,#7c3aed,#db2777,#f97316);color:#fff}
 </style>
 <div id="gate" class="e"><div><img src="icon-192.png" alt=""><h2>Aluminium 13</h2><p>Student Login</p>
 <input id="sname" placeholder="Your name" autocomplete="name"><input id="sid" placeholder="Student ID (e.g. CH23000)" autocapitalize="characters" autocomplete="username"><button id="go">Log in</button><p id="gerr"></p></div></div>
@@ -444,5 +445,22 @@ if(!c.querySelector('button')){const b=document.createElement('button');b.type='
 setInterval(run,1000);setTimeout(()=>{run();alarm()},900);
 document.addEventListener('pointerup',alarm);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){done=false;alarm()}})})();
+</script>
+<script>
+(()=>{const now=new Date(),preview=new URLSearchParams(location.search).has('newyear');
+const due=()=>{const d=new Date();return d.getFullYear()===2027&&d.getMonth()===0&&d.getDate()<=2};
+function party(){if(document.getElementById('ny'))return;const gate=document.getElementById('gate');if(gate&&!gate.hidden&&!preview){setTimeout(party,1000);return}
+try{if(!preview&&sessionStorage.getItem('ny'))return;sessionStorage.setItem('ny','1')}catch(e){}
+let name='';try{name=localStorage.getItem('sname')||''}catch(e){}
+const w=document.createElement('div');w.id='ny';w.innerHTML='<canvas></canvas><div><p>🎉</p><h1>Happy New Year<br>2027</h1><h2></h2><p>Wishing you good health, great results<br>and beautiful memories.</p><small>— Aluminium 13</small><button type="button">Open the app</button></div>';
+w.querySelector('h2').textContent=name?'Dear '+name:'Dear Friend';document.body.append(w);
+const c=w.querySelector('canvas'),g=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;let dots=[],n=0,on=true;
+(function frame(){if(!on)return;g.fillStyle='rgba(5,8,25,.25)';g.fillRect(0,0,c.width,c.height);
+if(n++%28===0){const x=Math.random()*c.width,y=Math.random()*c.height*.6,h=Math.random()*360;for(let i=0;i<60;i++){const a=i/60*6.283,v=1+Math.random()*3.5;dots.push({x,y,dx:Math.cos(a)*v,dy:Math.sin(a)*v,h,l:70})}}
+dots=dots.filter(p=>p.l-->0);dots.forEach(p=>{p.x+=p.dx;p.y+=p.dy;p.dy+=.04;g.fillStyle=`hsla(${p.h},100%,65%,${p.l/70})`;g.fillRect(p.x,p.y,3,3)});requestAnimationFrame(frame)})();
+w.querySelector('button').onclick=()=>{on=false;w.remove()};
+w.addEventListener('pointerdown',()=>{try{const ac=new (window.AudioContext||window.webkitAudioContext)();[523,659,784,1047,988,1047,1319].forEach((f,i)=>{const o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime+i*.22;o.frequency.value=f;v.gain.setValueAtTime(.2,t);v.gain.exponentialRampToValueAtTime(.001,t+.6);o.connect(v).connect(ac.destination);o.start(t);o.stop(t+.6)})}catch(e){}},{once:true})}
+if(preview||due())setTimeout(party,800);else{const wait=new Date(2027,0,1)-now;if(wait>0&&wait<864e5)setTimeout(party,wait+500)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&due())party()})})();
 </script>
 </html>
