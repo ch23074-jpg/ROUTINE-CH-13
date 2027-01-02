@@ -116,9 +116,10 @@ section.notices:not([hidden]){display:flex;flex-direction:column}.nbox{order:9;m
 #cd{max-height:230px}
 #done{position:fixed;left:16px;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:30;width:auto;padding:12px 16px;border-radius:999px;background:#dc2626;color:#fff;border:0;box-shadow:0 6px 18px rgba(0,0,0,.35)}
 #ny{position:fixed;inset:0;z-index:2000;background:#050819;color:#fff;text-align:center}#ny canvas{position:absolute;inset:0}#ny>div{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px}#ny h1{font-size:44px;margin:0;color:#fde047;text-shadow:0 0 22px #f59e0b}#ny h2{font-size:26px}#ny button{width:auto;margin-top:26px;padding:13px 28px;border:0;border-radius:999px;background:linear-gradient(120deg,#7c3aed,#db2777,#f97316);color:#fff}
+main>#who{margin-top:16px;padding:12px}#who[hidden]{display:none!important}
 </style>
 <div id="gate" class="e"><div><img src="icon-192.png" alt=""><h2>Aluminium 13</h2><p>Student Login</p>
-<input id="sname" placeholder="Your name" autocomplete="name"><input id="sid" placeholder="Student ID (e.g. CH23000)" autocapitalize="characters" autocomplete="username"><button id="go">Log in</button><p id="gerr"></p></div></div>
+<input id="sname" placeholder="Your name" autocomplete="name"><input id="sid" placeholder="Student ID (e.g. CH23000)" autocapitalize="characters" autocomplete="username"><button id="go">Log in</button><p id="gerr"></p><small>Your name, ID and visit time are recorded for the CR.</small></div></div>
 <script>
 (()=>{const IDS='CH23003 CH23005 CH23007 CH23008 CH23011 CH23012 CH23013 CH23014 CH23015 CH23020 CH23021 CH23022 CH23025 CH23026 CH23027 CH23028 CH23033 CH23035 CH23039 CH23040 CH23041 CH23042 CH23043 CH23044 CH23045 CH23047 CH23048 CH23049 CH23051 CH23052 CH23053 CH23059 CH23062 CH23063 CH23068 CH23072 CH23073 CH23074 CH22005 CH22026 CH22030 CH22047 CH22048 CH22057 CH22037 CH21037'.split(' '),ok=v=>IDS.includes(v),g=document.getElementById('gate'),i=document.getElementById('sid'),n=document.getElementById('sname'),err=document.getElementById('gerr');
 const get=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},set=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
@@ -148,6 +149,7 @@ set('sid',v);set('sname',m);if(!get('blk'))welcome();if(!get('blk'))g.hidden=tru
 <p class="e" id="msg"></p>
 <button id="edit" class="e">✎ Edit</button>
 <button id="logout" class="e">🚪 Log out</button>
+<button id="who" class="e" hidden>👥 Who has logged in</button><div id="wholist" class="e"></div>
 <button id="share" class="e">📤 Share app</button>
 </main>
 <a id="wa" class="e" href="https://chat.whatsapp.com/EqWb1Hrr2pY59qNJmU6U2L?s=cl&amp;p=a&amp;iam=2" target="_blank" rel="noopener" aria-label="WhatsApp group"><svg viewBox="0 0 24 24" width="34" height="34"><path fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round" d="M12 3a9 9 0 00-7.800 13.500L3 21l4.600-1.200A9 9 0 1012 3z"/><path fill="#fff" d="M8.500 7.500c.4-.2.9-.2 1.100.3l.8 1.900-.8 1c.8 1.600 2 2.800 3.700 3.600l.9-1 1.900.9c.1 1.400-1 2.300-2.200 2.200-3.400-.4-6.3-3.400-6.700-6.500 0-1 .5-1.900 1.300-2.400z"/></svg></a>
@@ -174,6 +176,9 @@ const CC={4101:'#d8c4e8',4102:'#d0e2b8',4103:'#c2d8ee',4104:'#fcd9c4',4105:'#fce
 const L={gal:[['t','Caption'],['u','Photo / video link','url']],lib:[['c','Course / Subject'],['t','Note or book title'],['u','PDF link (Google Drive)','url']],notices:[['d','Date','date'],['t','Notice']],fee:[['d','Date','date'],['t','Purpose / Roll'],['a','Paid (৳)','number'],['b','Due (৳)','number']],soc:[['d','Date','date'],['t','Details'],['a','Income (৳)','number'],['b','Expense (৳)','number']]};
 const el=(n,t,p)=>{const e=document.createElement(n);if(t!=null)e.textContent=t;if(p)p.append(e);return e};
 let panels;
+const NAMES={RIR:'Md. Rashedul Islam Ripon',MDH:'Md. Delwar Hossain',MAR:'Md. Abu Rashed',SH:'Sabrina Helen',MAKL:'Md. Abul Kashem Liton',PKR:'Pijush Kanti Roy',HA:'Md. Hazrat Ali'};
+Object.assign(NAMES,{DRIR:NAMES.RIR,PDMAR:NAMES.MAR,DPKR:NAMES.PKR,'DHA(Stat)':NAMES.HA,DHA:NAMES.HA});
+const full=v=>NAMES[String(v).trim()]||v;
 function cls(){const P=panels[1];P.textContent='';const boss=admin(),times=S.times||(S.times=[...TIMES]),room=S.room||'CHEM401';S.cx=S.cx||{};S.tm=S.tm||{};
 el('h3','🔍 Class schedule by day',P);const chips=el('div',null,P);chips.className='days';const q=el('input',null,P);q.placeholder='Type a day: Saturday, Monday, today…';
 const out=el('div',null,P);
@@ -186,9 +191,9 @@ const i=[6,0,1,2,3].indexOf(w),list=i<0?[]:S.cls[i].map((v,j)=>({v,j})).filter(x
 if(!list.length)el('p','No class on this day 🎉',out);
 const lines=[];
 list.forEach(({v,j},n)=>{const k=key+'|'+j,off=!!S.cx[k],time=S.tm[k]||times[j],[code,...who]=v.trim().split(/\s+/),rm=(S.rm||{})[k]||room,tc=(S.tc||{})[k]||who.join(' '),label=today?'Cancelled for today':'Cancelled for '+d.toLocaleDateString('en-GB',{day:'numeric',month:'long'});
-const c=el('div',null,out);c.className='cl'+(off?' off':'');const body=el('div',null,c);el('b','🕘 '+time+(S.tm[k]?' (changed)':''),body);el('strong',`Course ${code} · ${tc}`,body);el('span','🏫 Room '+rm,body);
+const c=el('div',null,out);c.className='cl'+(off?' off':'');const body=el('div',null,c);el('b','🕘 '+time+(S.tm[k]?' (changed)':''),body);el('strong',`Course ${code} · ${full(tc)}`,body);el('span','🏫 Room '+rm,body);
 if(off)el('em','❌ '+label,c);
-lines.push(`🔹 CLASS ${n+1}${off?'  ❌ CANCELLED':''}`,`🕘 Time : ${time}${S.tm[k]?' (new time)':''}`,`📘 Course : ${code}`,`👨‍🏫 Teacher : ${tc}`,`🏫 Room : ${rm}`,'');
+if(!off)lines.push([time+(S.tm[k]?'  (New time)':''),code,full(tc),rm]);
 if(boss){const row=el('div',null,c);row.className='adm';const x=el('button',off?'↩ Restore class':'❌ Cancel class',row);x.onclick=()=>{off?delete S.cx[k]:S.cx[k]=1;draw();show(w)};
 const edit=(label,map,cur,base)=>{const b=el('button',label,row);b.onclick=()=>{const nv=prompt(label+' — this date only (empty = reset)',cur);if(nv===null)return;const m=S[map]||(S[map]={});nv.trim()&&nv.trim()!==base?m[k]=nv.trim():delete m[k];draw();show(w)}};
 edit('🕘 Time','tm',time,times[j]);edit('👨‍🏫 Teacher','tc',tc,who.join(' '));edit('🏫 Room','rm',rm,room)}});
@@ -199,8 +204,12 @@ cts.forEach(r=>{const c=el('div',null,out);c.className='cl ct';if(boss){[['t','T
 const x=el('button','✕ Delete CT',c);x.onclick=()=>{if(confirm('Delete this CT?')){S.ct.splice(S.ct.indexOf(r),1);draw();show(w)}}}
 else{el('b','🕘 '+(r.h||'Time to be announced'),c);el('strong',`${r.t} · ${r.c||'Topic to be announced'}`,c);el('span','🏫 Room '+(r.rm||room),c)}});
 if(boss){const add=el('button','+ Add CT on this date',out);add.onclick=()=>{S.ct.push({d:key,t:'',c:'',s:'Upcoming',h:'',rm:room});draw();show(w)};
-const message=()=>['📢 CLASS NOTICE',`📅 ${when}`,`🎓 4th Year ${SEM==2?'2nd':'1st'} Semester · Aluminium 13`,'━━━━━━━━━━━━━━','',...(lines.length?lines:['No class today.','']),
-...S.ct.filter(r=>r.d===key).flatMap(r=>['📝 CLASS TEST (CT)',`👨‍🏫 Teacher : ${r.t||'-'}`,`📖 Topic : ${r.c||'-'}`,`🕘 Time : ${r.h||'-'}`,`🏫 Room : ${r.rm||room}`,'']),'Please be on time. Thank you.'].join('\n');
+const message=()=>{const line='━━━━━━━━━━━━━━',out=['📢 CLASS SCHEDULE','📅 '+when,`🎓 4th Year ${SEM==2?'2nd':'1st'} Semester`,line];
+const num=['1️⃣','2️⃣','3️⃣','4️⃣','5️⃣','6️⃣'];
+lines.forEach(([t,c,who,r],i)=>out.push('',`${num[i]||'▶️'}  ⏰ ${t}`,`📘 Course ${c}`,`👤 ${who}`,`🏫 Room ${r}`));
+if(!lines.length)out.push('','❌ No class on this day.');
+S.ct.filter(r=>r.d===key).forEach(r=>out.push('',line,'📝 CLASS TEST (CT)',`👤 ${r.t||'-'}`,`📖 ${r.c||'-'}`,`⏰ ${r.h||'Time to be announced'}`,`🏫 Room ${r.rm||room}`));
+return out.join('\n')};
 const copy=async()=>{const text=message();try{await navigator.clipboard.writeText(text)}catch(e){const a=el('textarea',null,document.body);a.value=text;a.select();document.execCommand('copy');a.remove()}};
 const bar=el('div',null,out);bar.className='adm';const cp=el('button','📋 Copy',bar);cp.className='copy';cp.onclick=async()=>{await copy();cp.textContent='✅ Copied'};
 const sd=el('button','📨 Send to group',bar);sd.className='copy send';sd.onclick=()=>{copy();window.open(document.getElementById('msgr').href,'_blank','noopener')};
@@ -219,7 +228,7 @@ const boss=admin(),times=S.times||TIMES,room=S.room||'CHEM401',bar=el('div'),day
 kids.slice(0,cut).forEach(x=>{if(!(x.tagName==='H3'&&x.textContent.includes('by day')))day.append(x)});
 if(boss)kids.slice(cut).forEach(x=>week.append(x));else{kids.slice(cut).forEach(x=>x.remove());el('p','🏫 Room '+room,week);
 S.cls.forEach((row,i)=>{const list=row.map((v,j)=>[v.trim(),times[j]]).filter(x=>x[0]);const card=el('div',null,week);card.className='wk';el('h4',DAYS[i],card);
-if(!list.length)el('p','No class',card);list.forEach(([v,t])=>{const [code,...who]=v.split(/\s+/),r=el('div',null,card);el('b',t,r);const s=el('span',`${code} · ${who.join(' ')}`,r);s.style.background=CC[code]||'transparent';if(CC[code])s.style.color='#111'})})}
+if(!list.length)el('p','No class',card);list.forEach(([v,t])=>{const [code,...who]=v.split(/\s+/),r=el('div',null,card);el('b',t,r);const s=el('span',`${code} · ${full(who.join(' '))}`,r);s.style.background=CC[code]||'transparent';if(CC[code])s.style.color='#111'})})}
 P.append(bar,day,week);
 ['📅 Day schedule','🗓 Weekly routine'].forEach((t,i)=>{const b=el('button',t,bar);const show=()=>{clsView=i;day.hidden=i!==0;week.hidden=i!==1;[...bar.children].forEach((x,j)=>x.className=j===i?'on':'')};b.onclick=show});
 bar.children[clsView].click()}
@@ -452,15 +461,42 @@ const due=()=>{const d=new Date();return d.getFullYear()===2027&&d.getMonth()===
 function party(){if(document.getElementById('ny'))return;const gate=document.getElementById('gate');if(gate&&!gate.hidden&&!preview){setTimeout(party,1000);return}
 try{if(!preview&&sessionStorage.getItem('ny'))return;sessionStorage.setItem('ny','1')}catch(e){}
 let name='';try{name=localStorage.getItem('sname')||''}catch(e){}
-const w=document.createElement('div');w.id='ny';w.innerHTML='<canvas></canvas><div><p>🎉</p><h1>Happy New Year<br>2027</h1><h2></h2><p>Wishing you good health, great results<br>and beautiful memories.</p><small>— Aluminium 13</small><button type="button">Open the app</button></div>';
+const w=document.createElement('div');w.id='ny';w.innerHTML='<canvas></canvas><div><p>🎉</p><h1>Happy New Year<br>2027</h1><h2></h2><p>Wishing you good health, great results<br>and beautiful memories.</p><small>— Aluminium 13</small><button type="button">Open the app</button><p id="nyh">🔊 Tap the screen for sound</p></div>';
 w.querySelector('h2').textContent=name?'Dear '+name:'Dear Friend';document.body.append(w);
 const c=w.querySelector('canvas'),g=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;let dots=[],n=0,on=true;
 (function frame(){if(!on)return;g.fillStyle='rgba(5,8,25,.25)';g.fillRect(0,0,c.width,c.height);
-if(n++%28===0){const x=Math.random()*c.width,y=Math.random()*c.height*.6,h=Math.random()*360;for(let i=0;i<60;i++){const a=i/60*6.283,v=1+Math.random()*3.5;dots.push({x,y,dx:Math.cos(a)*v,dy:Math.sin(a)*v,h,l:70})}}
+if(n++%28===0){const x=Math.random()*c.width,y=Math.random()*c.height*.6,h=Math.random()*360;bang();for(let i=0;i<60;i++){const a=i/60*6.283,v=1+Math.random()*3.5;dots.push({x,y,dx:Math.cos(a)*v,dy:Math.sin(a)*v,h,l:70})}}
 dots=dots.filter(p=>p.l-->0);dots.forEach(p=>{p.x+=p.dx;p.y+=p.dy;p.dy+=.04;g.fillStyle=`hsla(${p.h},100%,65%,${p.l/70})`;g.fillRect(p.x,p.y,3,3)});requestAnimationFrame(frame)})();
-w.querySelector('button').onclick=()=>{on=false;w.remove()};
-w.addEventListener('pointerdown',()=>{try{const ac=new (window.AudioContext||window.webkitAudioContext)();[523,659,784,1047,988,1047,1319].forEach((f,i)=>{const o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime+i*.22;o.frequency.value=f;v.gain.setValueAtTime(.2,t);v.gain.exponentialRampToValueAtTime(.001,t+.6);o.connect(v).connect(ac.destination);o.start(t);o.stop(t+.6)})}catch(e){}},{once:true})}
+w.querySelector('button').onclick=()=>{on=false;clearInterval(tune);tune=0;if(ac)ac.close();ac=null;w.remove()};
+try{ac=new (window.AudioContext||window.webkitAudioContext)();ac.resume();ac.onstatechange=()=>{if(ac&&ac.state==='running')music()};if(ac.state==='running')music()}catch(e){}
+w.addEventListener('pointerdown',()=>{if(ac)ac.resume().then(music)})}
+let ac,tune;
+function tone(f,t,len,vol){const o=ac.createOscillator(),v=ac.createGain();o.type='triangle';o.frequency.value=f;v.gain.setValueAtTime(vol,t);v.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(v).connect(ac.destination);o.start(t);o.stop(t+len)}
+function music(){if(tune||!ac||!document.getElementById('ny'))return;const h=document.getElementById('nyh');if(h)h.remove();
+const M=[523,659,784,1047,880,784,659,784,698,880,1047,1175,1047,880,784,1047];let k=0;const step=()=>{const t=ac.currentTime+.05;tone(M[k%16],t,.5,.14);if(k%4===0)tone(M[k%16]/4,t,1.1,.18);k++};step();tune=setInterval(step,320)}
+function bang(){if(!ac||ac.state!=='running')return;const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();
+o.frequency.setValueAtTime(500,t);o.frequency.exponentialRampToValueAtTime(1600,t+.25);g.gain.setValueAtTime(.05,t);g.gain.exponentialRampToValueAtTime(.001,t+.27);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.28);
+const noise=(at,len,vol,type,f)=>{const b=ac.createBuffer(1,ac.sampleRate*len,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3);
+const src=ac.createBufferSource(),fl=ac.createBiquadFilter(),v=ac.createGain();src.buffer=b;fl.type=type;fl.frequency.value=f;v.gain.value=vol;src.connect(fl).connect(v).connect(ac.destination);src.start(at)};
+noise(t+.27,.9,.9,'lowpass',900);for(let i=0;i<14;i++)noise(t+.4+Math.random()*.8,.05,.25,'highpass',2500)}
 if(preview||due())setTimeout(party,800);else{const wait=new Date(2027,0,1)-now;if(wait>0&&wait<864e5)setTimeout(party,wait+500)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&due())party()})})();
+</script>
+<script>
+(()=>{const LOG='https://script.google.com/macros/s/AKfycbx4EEnjHJgBchjW8pYetJjEOsONU_QuNMR0bbQBg0po6kz-xSuoQ3iMufssMcRftkQ/exec';
+const get=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},call=async o=>(await fetch(LOG,{method:'POST',body:JSON.stringify(o)})).json();
+let dev=get('dev');if(!dev){dev='d-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);try{localStorage.setItem('dev',dev)}catch(e){}}
+const gate=()=>document.getElementById('gate');
+const block=()=>{const g=gate();if(!g)return;g.hidden=false;document.getElementById('gerr').textContent='You have been removed by the admin.'};
+const send=async()=>{const id=get('sid'),name=get('sname');if(!id||!name)return;try{const r=await call({action:'login',id,name,dev});if(r.ok&&r.blocked)block()}catch(e){}};
+document.getElementById('go')?.addEventListener('click',()=>{if(gate()?.hidden)send()});send();
+const b=document.getElementById('who'),box=document.getElementById('wholist');
+if(!isCR()||!get('ghkey'))return;b.hidden=false;
+const load=async extra=>{box.textContent='Loading…';try{const r=await call({action:'list',token:get('ghkey'),...extra});if(!r.ok)throw 'token not accepted';box.textContent='';
+const h=document.createElement('p');h.textContent='Total students: '+new Set(r.list.map(u=>u.id)).size;box.append(h);
+r.list.sort((x,y)=>y.last.localeCompare(x.last)).forEach(u=>{const c=document.createElement('div');c.className='r';const t=document.createElement('div');t.className='w';t.textContent=`${u.name||'(no name)'} · ${u.id} · ${new Date(u.last).toLocaleString('en-GB')}${u.blocked?' · REMOVED':''}`;
+const x=document.createElement('button');x.type='button';x.className='w';x.textContent=u.blocked?'Allow again':'Remove';x.onclick=()=>{if(confirm((u.blocked?'Allow ':'Remove ')+u.id+'?'))load({action:u.blocked?'unblock':'block',id:u.id})};c.append(t,x);box.append(c)})}
+catch(e){box.textContent='Could not load the list. In Apps Script, set "Who has access" to Anyone and deploy a new version.'}};
+b.onclick=()=>box.textContent?box.textContent='':load()})();
 </script>
 </html>
